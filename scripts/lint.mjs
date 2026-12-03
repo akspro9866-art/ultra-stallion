@@ -17,7 +17,7 @@
  * The scene script receives `api` and `console` exactly like a bridge script
  * (`api.create`, `api.set`, `api.keyframe`, ...). Exit codes: 0 pass, 2 lint
  * findings, 1 usage/execution error. Requires `npm run build` (the CLI imports
- * dist/stallion-mock.mjs); `prepare` builds it on install.
+ * dist/ultra-stallion-mock.mjs); `prepare` builds it on install.
  */
 
 import fs from 'node:fs'
@@ -41,7 +41,7 @@ Options:
   --help               show this help
 
 Exit codes: 0 pass, 2 lint findings, 1 usage/execution error.
-Requires dist/stallion-mock.mjs (npm run build).`
+Requires dist/ultra-stallion-mock.mjs (npm run build).`
 
 function fail(message) {
 	process.stderr.write(`${message}\n`)
@@ -100,7 +100,7 @@ if (!options.script) fail(USAGE)
 const scriptPath = path.resolve(options.script)
 if (!fs.existsSync(scriptPath)) fail(`scene script not found: ${scriptPath}`)
 
-const bundlePath = path.resolve('dist/stallion-mock.mjs')
+const bundlePath = path.resolve('dist/ultra-stallion-mock.mjs')
 if (!fs.existsSync(bundlePath)) {
 	fail(`mock bundle not found at ${bundlePath}\nRun \`npm run build\` first (npm install runs it via prepare).`)
 }

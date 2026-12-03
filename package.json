@@ -1,7 +1,7 @@
 {
   "private": true,
   "name": "cavalry-bridge",
-  "displayName": "Stallion",
+  "displayName": "Ultra Stallion",
   "description": "Scripting bridge for Cavalry",
   "version": "0.11.0",
   "license": "MIT",
@@ -10,7 +10,7 @@
   "icon": "images/icon.png",
   "repository": {
     "type": "git",
-    "url": "https://github.com/akspro9866-art/stallion.git"
+    "url": "https://github.com/akspro9866-art/ultra-stallion.git"
   },
   "engines": {
     "vscode": "^1.101.0"
@@ -25,17 +25,17 @@
     "commands": [
       {
         "title": "Send To Cavalry",
-        "command": "stallion.post",
+        "command": "ultra-stallion.post",
         "enablement": "activeEditor"
       },
       {
         "title": "Send To Cavalry As…",
-        "command": "stallion.postas",
+        "command": "ultra-stallion.postas",
         "enablement": "activeEditor"
       },
       {
         "title": "Insert Cavalry Types",
-        "command": "stallion.insert",
+        "command": "ultra-stallion.insert",
         "enablement": "activeEditor"
       }
     ]

@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import vm from 'node:vm'
 
 // Exercise the actual production listener/dispatcher, not just its generator.
-const bridge = fs.readFileSync(new URL('../../dist/Stallion.js', import.meta.url), 'utf8')
+const bridge = fs.readFileSync(new URL('../../dist/Ultra Stallion.js', import.meta.url), 'utf8')
 const request = (extra = {}) => ({
 	type: 'batchEvalAndCapture', transactionId: 'tx-1', undoGroupName: 'Requested group',
 	seq: 'seq-1', code: 'globalThis.__refcloneLayerMap.hero = api.create("basicShape");',
@@ -176,10 +176,10 @@ test('failure restores original comp/frame, transient globals and api functions'
 	const savedSet = h.api.set, savedConnect = h.api.connect
 	h.realm.__refcloneLayerMap = { stale: 'old' }
 	h.realm.__result = { old: true }
-	h.realm.__stallionState = { seq: 'seq-1', status: 'old' }
+	h.realm.__ultraStallionState = { seq: 'seq-1', status: 'old' }
 	const out = h.post(request({ code: `
 		if (Object.keys(globalThis.__refcloneLayerMap).length) throw new Error('stale map');
-		if (globalThis.__result || globalThis.__stallionState) throw new Error('stale globals');
+		if (globalThis.__result || globalThis.__ultraStallionState) throw new Error('stale globals');
 		const localOnly = 1; var alsoLocal = 2;
 		globalThis.transient = localOnly + alsoLocal;
 		api.set = function () {}; api.connect = function () {};
@@ -257,7 +257,7 @@ test('failed exec cannot reuse a stash with the same or omitted seq', () => {
 test('legacy telemetry with reused seq is cleared and probes are restored', () => {
 	const h = host()
 	const savedSet = h.api.set, savedConnect = h.api.connect
-	h.realm.__stallionState = { seq: 'reuse', status: 'stale' }
+	h.realm.__ultraStallionState = { seq: 'reuse', status: 'stale' }
 	const out = h.post({ type: 'script', seq: 'reuse', diagnostics: true, code: '/* cavalry-mcp:atomic */ (function(){ __result=42; })()' })
 	assert.equal(out.result, 42); assert.equal(out.state, undefined)
 	assert.equal(h.api.set, savedSet); assert.equal(h.api.connect, savedConnect)

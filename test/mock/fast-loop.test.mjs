@@ -20,7 +20,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { startMockServer } from '../../dist/stallion-mock.mjs'
+import { startMockServer } from '../../dist/ultra-stallion-mock.mjs'
 import { removeTreeSync } from '../helpers/fs-safe.mjs'
 
 const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47]
@@ -152,7 +152,7 @@ test('batch_inspect rejects an empty frames array and omits unknown layer ids fr
 		await postJson(handle, '/post', { type: 'batch_inspect', seq: 'bi4', frames: [] })
 		const bad = await getJson(handle)
 		assert.equal(bad.ok, false)
-		assert.equal(bad.code, 'STALLION_BAD_REQUEST')
+		assert.equal(bad.code, 'ULTRA_STALLION_BAD_REQUEST')
 		const { body: partial } = await postJson(handle, '/batch_inspect', { seq: 'bi5', frames: [0], layerIds: [built.card, 'ghost#9'] })
 		assert.equal(partial.ok, true)
 		assert.deepEqual(partial.unknownLayerIds, ['ghost#9'])
@@ -211,7 +211,7 @@ test('checkpoint + rollback restore values, keyframes and the playhead in one ro
 })
 
 test('rollback resolves from the temp-file copy after the in-memory store is gone', async () => {
-	const tmpFile = path.join(os.tmpdir(), `stallion-checkpoint-rc-${Date.now().toString(36)}.cv`)
+	const tmpFile = path.join(os.tmpdir(), `ultra-stallion-checkpoint-rc-${Date.now().toString(36)}.cv`)
 	try {
 		const first = await startMockServer({ port: 0 })
 		await postJson(first, '/post', { type: 'script', seq: 'b', code: SCENE_SCRIPT })
@@ -224,7 +224,7 @@ test('rollback resolves from the temp-file copy after the in-memory store is gon
 
 		// A brand-new server has an empty in-memory map; the deterministic temp
 		// path is what survives. Move the copy into the place the rollback looks.
-		const target = path.join(os.tmpdir(), 'stallion-mock-tmp', 'stallion-checkpoint-rc-1.cv')
+		const target = path.join(os.tmpdir(), 'ultra-stallion-mock-tmp', 'ultra-stallion-checkpoint-rc-1.cv')
 		fs.mkdirSync(path.dirname(target), { recursive: true })
 		fs.copyFileSync(tmpFile, target)
 		const second = await startMockServer({ port: 0 })
@@ -242,7 +242,7 @@ test('rollback resolves from the temp-file copy after the in-memory store is gon
 		}
 	} finally {
 		removeTreeSync(tmpFile)
-		removeTreeSync(path.join(os.tmpdir(), 'stallion-mock-tmp', 'stallion-checkpoint-rc-1.cv'))
+		removeTreeSync(path.join(os.tmpdir(), 'ultra-stallion-mock-tmp', 'ultra-stallion-checkpoint-rc-1.cv'))
 	}
 })
 
@@ -251,11 +251,11 @@ test('rollback with an unknown snapshotId is a deterministic error envelope', as
 	try {
 		const { body: direct } = await postJson(handle, '/rollback', { seq: 'rb-x', snapshotId: 'nope' })
 		assert.equal(direct.ok, false)
-		assert.equal(direct.code, 'STALLION_UNKNOWN_SNAPSHOT')
+		assert.equal(direct.code, 'ULTRA_STALLION_UNKNOWN_SNAPSHOT')
 		await postJson(handle, '/post', { type: 'rollback', seq: 'rb-y', snapshotId: 'nope' })
 		const viaType = await getJson(handle)
 		assert.equal(viaType.ok, false)
-		assert.equal(viaType.code, 'STALLION_UNKNOWN_SNAPSHOT')
+		assert.equal(viaType.code, 'ULTRA_STALLION_UNKNOWN_SNAPSHOT')
 	} finally {
 		await handle.close()
 	}
@@ -306,7 +306,7 @@ test('render_frame_fast writes a downscaled temp PNG and inlines base64 on the m
 		assert.equal(envelope.scaleFactor, 0.5)
 		assert.equal(envelope.scale, 50)
 		assert.ok(
-			envelope.file.replace(/\\/g, '/').startsWith(`${os.tmpdir().replace(/\\/g, '/')}/stallion-mock-tmp`),
+			envelope.file.replace(/\\/g, '/').startsWith(`${os.tmpdir().replace(/\\/g, '/')}/ultra-stallion-mock-tmp`),
 			`temp path: ${envelope.file}`,
 		)
 		const bytes = fs.readFileSync(envelope.file)
@@ -332,7 +332,7 @@ test('render_frame_fast writes a downscaled temp PNG and inlines base64 on the m
 })
 
 test('render_frame_fast rejects a missing frame and honours explicit outDir', async () => {
-	const outDir = path.join(os.tmpdir(), `stallion-fast-test-${Date.now().toString(36)}`)
+	const outDir = path.join(os.tmpdir(), `ultra-stallion-fast-test-${Date.now().toString(36)}`)
 	try {
 		const handle = await startMockServer({ port: 0 })
 		try {
@@ -340,7 +340,7 @@ test('render_frame_fast rejects a missing frame and honours explicit outDir', as
 			await getJson(handle)
 			const { body: bad } = await postJson(handle, '/render_frame_fast', { seq: 'ff3' })
 			assert.equal(bad.ok, false)
-			assert.equal(bad.code, 'STALLION_NO_FRAME')
+			assert.equal(bad.code, 'ULTRA_STALLION_NO_FRAME')
 			const { body: custom } = await postJson(handle, '/render_frame_fast', { seq: 'ff4', frame: 0, scaleFactor: 0.25, outDir })
 			assert.equal(custom.ok, true, JSON.stringify(custom.error))
 			assert.ok(fs.existsSync(custom.file), custom.file)

@@ -15,9 +15,9 @@ export type Data = {
 export async function post(data: Data) {
 	try {
 		const address = workspace
-			.getConfiguration('stallion')
+			.getConfiguration('ultra-stallion')
 			.get('address', '127.0.0.1')
-		const port = workspace.getConfiguration('stallion').get('port', 8080)
+		const port = workspace.getConfiguration('ultra-stallion').get('port', 8080)
 		const server = `http://${address}:${port}/post`
 		const result = await fetch(server, {
 			method: 'POST',
@@ -30,7 +30,7 @@ export async function post(data: Data) {
 	} catch (error) {
 		if (error.cause?.code === 'ECONNREFUSED') {
 			return window.showErrorMessage(
-				'Failed to send. Is Stallion open in Cavalry?',
+				'Failed to send. Is Ultra Stallion open in Cavalry?',
 			)
 		}
 		throw error

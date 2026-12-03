@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { startMockServer } from '../../dist/stallion-mock.mjs'
+import { startMockServer } from '../../dist/ultra-stallion-mock.mjs'
 
 async function withServer(fn) {
 	const handle = await startMockServer({ port: 0 })
@@ -20,7 +20,7 @@ async function withServer(fn) {
 	try { return await fn(handle) } finally { await handle.close() }
 }
 
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'stallion-checkpoint-'))
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'ultra-stallion-checkpoint-'))
 const request = (checkpointPath, extra = {}) => ({
 	type: 'batchEvalAndCapture', transactionId: 'mock-cp', undoGroupName: 'Mock checkpoint', seq: 'mock-cp-seq',
 	code: `var hero = api.primitive('rectangle', 'Hero');

@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for being here. Stallion is a two-piece bridge (Cavalry script + VS Code
+Thanks for being here. Ultra Stallion is a two-piece bridge (Cavalry script + VS Code
 extension) with one wire contract, plus a headless mock that speaks the same
 protocol. Additive, backwards-compatible changes only unless a breaking change
 is explicitly proposed and approved.

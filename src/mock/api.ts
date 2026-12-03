@@ -621,12 +621,12 @@ export class MockApi {
 	}
 
 	getHomeFolder(): string {
-		return this.options.homeFolder ?? path.join(os.tmpdir(), 'stallion-mock-home')
+		return this.options.homeFolder ?? path.join(os.tmpdir(), 'ultra-stallion-mock-home')
 	}
 
 	/** Cavalry's per-host temp folder; the mock keeps it inside the OS temp dir so `#sandboxPath` passes writes through. */
 	getTempFolder(): string {
-		return path.join(os.tmpdir(), 'stallion-mock-tmp')
+		return path.join(os.tmpdir(), 'ultra-stallion-mock-tmp')
 	}
 
 	getAppDataFolder(): string {

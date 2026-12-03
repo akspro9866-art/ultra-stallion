@@ -1,17 +1,17 @@
 /**
- * Deploy the compiled Stallion bridge into Cavalry 2.8.0's user Scripts
- * folder, so `Scripts → Stallion` picks the bundle up on next launch.
+ * Deploy the compiled Ultra Stallion bridge into Cavalry 2.8.0's user Scripts
+ * folder, so `Scripts → Ultra Stallion` picks the bundle up on next launch.
  *
  *   npm run deploy          (= npm run build && node scripts/deploy-cavalry.mjs)
  *
  * Target resolution mirrors the VS Code extension's own installer
  * (see src/vscode/commands/install.ts and README §2):
  *
- *   win32  → %APPDATA%\Cavalry\Scripts\Stallion.js
- *   darwin → ~/Library/Application Support/Cavalry/Scripts/Stallion.js
- *   else   → ~/.local/share/Cavalry/Scripts/Stallion.js
+ *   win32  → %APPDATA%\Cavalry\Scripts\Ultra Stallion.js
+ *   darwin → ~/Library/Application Support/Cavalry/Scripts/Ultra Stallion.js
+ *   else   → ~/.local/share/Cavalry/Scripts/Ultra Stallion.js
  *
- * `STALLION_DEPLOY_DIR` overrides the folder (CI / portable installs).
+ * `ULTRA_STALLION_DEPLOY_DIR` overrides the folder (CI / portable installs).
  * The script is idempotent and verifies what it shipped: byte size, SHA-256
  * and the version banner baked into the bundle are printed on every deploy.
  */
@@ -29,10 +29,10 @@ const version = pkg.version;
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, '..');
-const bundle = path.join(repoRoot, 'dist', 'Stallion.js');
+const bundle = path.join(repoRoot, 'dist', 'Ultra Stallion.js');
 
-/** The Cavalry user Scripts folder per platform (STALLION_DEPLOY_DIR overrides). */
-export function resolveCavalryScriptsDir(platform = process.platform, appData = process.env.APPDATA, home = os.homedir(), override = process.env.STALLION_DEPLOY_DIR) {
+/** The Cavalry user Scripts folder per platform (ULTRA_STALLION_DEPLOY_DIR overrides). */
+export function resolveCavalryScriptsDir(platform = process.platform, appData = process.env.APPDATA, home = os.homedir(), override = process.env.ULTRA_STALLION_DEPLOY_DIR) {
 	if (override) return path.resolve(override);
 	if (platform === 'win32') {
 		const roaming = appData || path.join(home, 'AppData', 'Roaming');
@@ -62,7 +62,7 @@ export function sha256(buffer) {
 export function deploy(options = {}) {
 	const source = options.source ?? bundle;
 	if (!fs.existsSync(source)) {
-		throw new Error(`dist/Stallion.js not found at ${source} — run "npm run build" first.`);
+		throw new Error(`dist/Ultra Stallion.js not found at ${source} — run "npm run build" first.`);
 	}
 	const bytes = fs.readFileSync(source);
 	const bannerVersion = readBundleVersion(bytes);
@@ -74,7 +74,7 @@ export function deploy(options = {}) {
 	}
 	const targetDir = options.targetDir ?? resolveCavalryScriptsDir();
 	fs.mkdirSync(targetDir, { recursive: true });
-	const target = path.join(targetDir, 'Stallion.js');
+	const target = path.join(targetDir, 'Ultra Stallion.js');
 	fs.writeFileSync(target, bytes);
 	const deployed = fs.readFileSync(target);
 	const digest = sha256(deployed);
@@ -94,12 +94,12 @@ export function deploy(options = {}) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
 	try {
 		const result = deploy();
-		console.log(`Stallion v${result.version} deployed.`);
+		console.log(`Ultra Stallion v${result.version} deployed.`);
 		console.log(`  source: ${result.source}`);
 		console.log(`  target: ${result.target}`);
 		console.log(`  bytes : ${result.bytes}`);
 		console.log(`  sha256: ${result.sha256}`);
-		console.log('Open Cavalry and run Scripts → Stallion to start the bridge on :8080.');
+		console.log('Open Cavalry and run Scripts → Ultra Stallion to start the bridge on :8080.');
 	} catch (error) {
 		console.error(`deploy failed: ${String(error?.message ?? error)}`);
 		process.exitCode = 1;

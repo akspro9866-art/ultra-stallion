@@ -11,7 +11,7 @@
 
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { startMockServer } from '../../dist/stallion-mock.mjs'
+import { startMockServer } from '../../dist/ultra-stallion-mock.mjs'
 
 async function getJson(handle, route = '/get') {
 	const response = await fetch(`http://127.0.0.1:${handle.port}${route}`)

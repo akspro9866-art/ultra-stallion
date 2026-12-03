@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { BridgeServer } from '../src/bridge/Server.ts';
 import { safeWrapCavalryPayload, safeSerializeEnvelope, parseWirePayload } from '../src/protocol/wire.ts';
-import { MockStallionServer } from '../src/mock/MockStallionServer.ts';
+import { MockUltraStallionServer } from '../src/mock/MockUltraStallionServer.ts';
 
 describe('stallion: bridge and wire tests', () => {
 	test('BridgeServer initializes with default port 8080 and normalizes paths', () => {
@@ -51,8 +51,8 @@ describe('stallion: bridge and wire tests', () => {
 		assert.equal((parsed.data as any)?.count, 5);
 	});
 
-	test('MockStallionServer starts, answers, tracks sockets and closes cleanly', async () => {
-		const mock = new MockStallionServer({ port: 0 });
+	test('MockUltraStallionServer starts, answers, tracks sockets and closes cleanly', async () => {
+		const mock = new MockUltraStallionServer({ port: 0 });
 		await mock.start();
 		assert.ok(mock.port > 0);
 		assert.equal(mock.host, '127.0.0.1');

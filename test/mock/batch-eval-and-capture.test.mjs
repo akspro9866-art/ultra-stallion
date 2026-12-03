@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { startMockServer } from '../../dist/stallion-mock.mjs'
+import { startMockServer } from '../../dist/ultra-stallion-mock.mjs'
 
 async function withServer(fn) {
 	const handle = await startMockServer({ port: 0 })
@@ -61,13 +61,13 @@ test('mock POST ack and GET carry the canonical correlated batch envelope', asyn
 			for (const key of ['x', 'y', 'width', 'height', 'centreX', 'centreY']) assert.ok(Number.isFinite(metrics.bbox[key]))
 		}
 		// The internal loopback channel serves the same canonical document verbatim.
-		assert.deepEqual(await handle.post({ type: '__stallion_result__', batchEvalAndCaptureResult: envelope }), { ok: true })
+		assert.deepEqual(await handle.post({ type: '__ultra_stallion_result__', batchEvalAndCaptureResult: envelope }), { ok: true })
 		assert.deepEqual(await handle.get(), envelope)
 	})
 })
 
 test('mock batch renders real PNGs and reuses an existing output directory', async () => {
-	const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'stallion-mock-batch-'))
+	const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ultra-stallion-mock-batch-'))
 	try {
 		await withServer(async (handle) => {
 			const payload = request({ sampleFrames: [0, 3], renderConfig: { enabled: true, outputDir: outDir, scaleFactor: 0.5 } })

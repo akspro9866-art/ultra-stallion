@@ -25,7 +25,7 @@
  *      attributes only when `dirtyAttributesOnly` is set);
  *   5. restores playhead and comp.
  *
- * The `_mg` helper runtime is preloaded by Stallion at startup, so callers
+ * The `_mg` helper runtime is preloaded by Ultra Stallion at startup, so callers
  * send only compact commands — never the helper library itself. If the
  * preload is unavailable (isolated script contexts), the runtime is defined
  * from the vendored source inside the generated script; the wire payload is
@@ -78,7 +78,7 @@ export function normalizeBatchStepJob(parsed: Record<string, unknown>): { job: B
 	if (rawScript.length > BATCH_STEP_MAX_SCRIPT_CHARS) {
 		return {
 			error: {
-				code: 'STALLION_BAD_REQUEST',
+				code: 'ULTRA_STALLION_BAD_REQUEST',
 				error: `batch-step script exceeds ${BATCH_STEP_MAX_SCRIPT_CHARS} characters.`,
 			},
 		}
@@ -87,7 +87,7 @@ export function normalizeBatchStepJob(parsed: Record<string, unknown>): { job: B
 	if (rawManifest !== undefined && rawManifest !== null && (typeof rawManifest !== 'object' || Array.isArray(rawManifest))) {
 		return {
 			error: {
-				code: 'STALLION_BAD_REQUEST',
+				code: 'ULTRA_STALLION_BAD_REQUEST',
 				error: 'batch-step dslManifest must be a JSON object (see _mg manifest schema).',
 			},
 		}
@@ -95,7 +95,7 @@ export function normalizeBatchStepJob(parsed: Record<string, unknown>): { job: B
 	if (!rawScript && rawManifest == null) {
 		return {
 			error: {
-				code: 'STALLION_BAD_REQUEST',
+				code: 'ULTRA_STALLION_BAD_REQUEST',
 				error: 'batch-step requires `script` (JS body) or `dslManifest` (object) — or both.',
 			},
 		}
@@ -152,7 +152,7 @@ export function normalizeBatchStepJob(parsed: Record<string, unknown>): { job: B
  * behind a preload check: when the startup preload landed in this context
  * (`globalThis._mg`) neither string is evaluated, and the wire payload that
  * carries this script is unaffected — the strings live in the installed
- * Stallion bundle, not in the request.
+ * Ultra Stallion bundle, not in the request.
  */
 export function batchStepScript(job: BatchStepJob, mgRuntimeSource: string, mgManifestRuntime: string): string {
 	// The script body is inlined as code below, so it is excluded from the JSON
@@ -241,7 +241,7 @@ if (__bs.compId && __bs.compId !== __prevComp) { __read(function () { api.setAct
 if (!__compId) {
   __result = {
     ok: false, kind: 'batch-step', seq: __bs.seq,
-    error: 'No active comp to step through.', code: 'STALLION_NO_ACTIVE_COMP',
+    error: 'No active comp to step through.', code: 'ULTRA_STALLION_NO_ACTIVE_COMP',
     executionTimeMs: Date.now() - __bsStart,
     frames: {}, compactDomTsv: __tsvHeader
   };

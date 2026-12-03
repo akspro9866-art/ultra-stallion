@@ -11,8 +11,8 @@ if (process.env.CAVALRY_LIVE !== 'true') {
 // Opt-in granted: verify a Cavalry 2.8.0 bridge is actually reachable before
 // any real suite would run. This performs a single health GET — no scene
 // mutation — and reports the reachable endpoint.
-const host = process.env.STALLION_HOST || '127.0.0.1'
-const port = process.env.STALLION_PORT || '8080'
+const host = process.env.ULTRA_STALLION_HOST || '127.0.0.1'
+const port = process.env.ULTRA_STALLION_PORT || '8080'
 const url = `http://${host}:${port}/health`
 try {
   const response = await fetch(url, { signal: AbortSignal.timeout(5000) })
@@ -24,6 +24,6 @@ try {
     console.log(`Live preflight passed: ${url} is reachable (${body && body.status ? body.status : 'ok'}).`)
   }
 } catch (error) {
-  console.error(`Live preflight failed: could not reach ${url} (${error && error.message ? error.message : error}). Start Cavalry 2.8.0 with Scripts -> Stallion enabled, then re-run.`)
+  console.error(`Live preflight failed: could not reach ${url} (${error && error.message ? error.message : error}). Start Cavalry 2.8.0 with Scripts -> Ultra Stallion enabled, then re-run.`)
   process.exitCode = 1
 }

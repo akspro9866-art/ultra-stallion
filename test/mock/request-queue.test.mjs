@@ -10,7 +10,7 @@
 
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { RequestQueue } from '../../dist/stallion-mock.mjs'
+import { RequestQueue } from '../../dist/ultra-stallion-mock.mjs'
 
 const tick = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -86,14 +86,14 @@ test('RequestQueue does not penalise queue wait with the execution timeout', asy
 })
 
 test('RequestQueue timeouts are configurable via the environment', async () => {
-	const previous = process.env.STALLION_REQUEST_TIMEOUT_MS
-	process.env.STALLION_REQUEST_TIMEOUT_MS = '1234'
+	const previous = process.env.ULTRA_STALLION_REQUEST_TIMEOUT_MS
+	process.env.ULTRA_STALLION_REQUEST_TIMEOUT_MS = '1234'
 	try {
 		const queue = new RequestQueue()
 		assert.equal(queue.timeoutMs, 1234)
 	} finally {
-		if (previous === undefined) delete process.env.STALLION_REQUEST_TIMEOUT_MS
-		else process.env.STALLION_REQUEST_TIMEOUT_MS = previous
+		if (previous === undefined) delete process.env.ULTRA_STALLION_REQUEST_TIMEOUT_MS
+		else process.env.ULTRA_STALLION_REQUEST_TIMEOUT_MS = previous
 	}
 })
 

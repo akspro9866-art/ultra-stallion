@@ -277,8 +277,8 @@ function runBatchEvalAndCapture(job: BatchEvalAndCaptureRequest, host: CaptureAp
 		globals = Object.getOwnPropertyDescriptors(g)
 		g.__refcloneLayerMap = Object.create(null)
 		g.__result = undefined
-		g.__stallionState = undefined
-		g.__stallionResult__ = undefined
+		g.__ultraStallionState = undefined
+		g.__ultraStallionResult__ = undefined
 		// Restore probes/user replacements even on throw, without converting inherited
 		// methods into permanent own properties on the Node mock.
 		for (const key of ['set', 'connect', 'startUndoGroup', 'endUndoGroup']) {
@@ -430,11 +430,11 @@ export function batchEvalAndCaptureScript(job: BatchEvalAndCaptureRequest, chann
 	return `/* cavalry-mcp:atomic */(function () {
 	var response = (${runBatchEvalAndCapture.toString()})(${JSON.stringify(job)}, api);
 	var payload = JSON.stringify(response);
-	${channel ? `try { globalThis.__stallionResult__ = payload; } catch (e) {}
+	${channel ? `try { globalThis.__ultraStallionResult__ = payload; } catch (e) {}
 	try {
 		var client = new api.WebClient(${JSON.stringify(channel.origin)});
 		${channel.token ? `client.setTokenAuthentication(${JSON.stringify(channel.token)});` : ''}
-		client.post('/post', JSON.stringify({ type: '__stallion_result__', batchEvalAndCaptureResult: JSON.parse(payload) }), 'application/json');
+		client.post('/post', JSON.stringify({ type: '__ultra_stallion_result__', batchEvalAndCaptureResult: JSON.parse(payload) }), 'application/json');
 	} catch (e) {}` : ''}
 	return JSON.parse(payload);
 })()`

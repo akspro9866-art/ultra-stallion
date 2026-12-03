@@ -22,7 +22,7 @@ const options = {
 
 const cavalryOptions = {
     ...options,
-    entryPoints: ['./src/cavalry/Stallion.ts'],
+    entryPoints: ['./src/cavalry/Ultra Stallion.ts'],
     banner: {
         js: [
             `// VERSION ${pkg.version}`,
@@ -45,7 +45,7 @@ const mockOptions = {
     ...options,
     outdir: undefined,
     entryPoints: ['./src/node/mock-cli.ts'],
-    outfile: './dist/stallion-mock.mjs',
+    outfile: './dist/ultra-stallion-mock.mjs',
     platform: 'node',
     format: 'esm',
     banner: {

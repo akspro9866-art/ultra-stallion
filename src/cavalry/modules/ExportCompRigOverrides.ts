@@ -149,7 +149,7 @@ var __started = Date.now();
 var __prevComp = __read(function () { return api.getActiveComp(); });
 var __compId = __ro.compId || __prevComp;
 if (!__compId) {
-	return { ok: false, kind: 'export_comp_rig_overrides', seq: __ro.seq, error: 'No active comp to export from.', code: 'STALLION_NO_ACTIVE_COMP' };
+	return { ok: false, kind: 'export_comp_rig_overrides', seq: __ro.seq, error: 'No active comp to export from.', code: 'ULTRA_STALLION_NO_ACTIVE_COMP' };
 }
 if (__ro.compId && __ro.compId !== __prevComp) { __read(function () { return api.setActiveComp(__ro.compId); }); }
 var __frame = __num(__read(function () { return api.getFrame(); }), 0);

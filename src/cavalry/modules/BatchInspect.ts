@@ -86,7 +86,7 @@ export function normalizeBatchInspectJob(parsed: Record<string, unknown>): { job
 	if (!frames.length) {
 		return {
 			error: {
-				code: 'STALLION_BAD_REQUEST',
+				code: 'ULTRA_STALLION_BAD_REQUEST',
 				error: `batch_inspect requires a non-empty numeric \`frames\` array (1..${BATCH_INSPECT_MAX_FRAMES}).`,
 			},
 		}
@@ -142,7 +142,7 @@ var __compId = __bi.compId || __prevComp;
 var __prevFrame = __num(__read(function () { return api.getFrame(); }), 0);
 if (__bi.compId && __bi.compId !== __prevComp) { __read(function () { return api.setActiveComp(__bi.compId); }); }
 if (!__compId) {
-	return { ok: false, kind: 'batch_inspect', seq: __bi.seq, error: 'No active comp to inspect.', code: 'STALLION_NO_ACTIVE_COMP' };
+	return { ok: false, kind: 'batch_inspect', seq: __bi.seq, error: 'No active comp to inspect.', code: 'ULTRA_STALLION_NO_ACTIVE_COMP' };
 }
 // Comp metadata rides the comp node itself; both spellings occur in the wild,
 // so frameRate falls back to fps and a host that reports neither stays null

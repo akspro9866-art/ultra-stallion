@@ -18,7 +18,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { startMockServer } from '../../dist/stallion-mock.mjs'
+import { startMockServer } from '../../dist/ultra-stallion-mock.mjs'
 import { removeTreeSync } from '../helpers/fs-safe.mjs'
 
 const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47]
@@ -297,7 +297,7 @@ test('the playhead is moved to read values and restored afterwards', async () =>
 })
 
 test('snapshot renders, verifies the file in-call and reports the scene digest', async () => {
-	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stallion-snap-'))
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ultra-stallion-snap-'))
 	const handle = await startMockServer({ port: 0 })
 	try {
 		await postJson(handle, '/post', { type: 'script', seq: 'b', code: SCENE_SCRIPT })
@@ -345,7 +345,7 @@ test('snapshot renders, verifies the file in-call and reports the scene digest',
 })
 
 test('GET /frame hands back decodable pixels so nobody polls the disk', async () => {
-	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stallion-frame-'))
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ultra-stallion-frame-'))
 	const handle = await startMockServer({ port: 0 })
 	try {
 		await postJson(handle, '/post', { type: 'script', seq: 'b', code: SCENE_SCRIPT })
@@ -372,7 +372,7 @@ test('GET /frame hands back decodable pixels so nobody polls the disk', async ()
 })
 
 test('snapshot-batch renders sparse frames with boxes and hashes in one roundtrip', async () => {
-	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stallion-batch-'))
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ultra-stallion-batch-'))
 	const handle = await startMockServer({ port: 0 })
 	try {
 		const built = await postJson(handle, '/post', { type: 'script', seq: 'build', code: SCENE_SCRIPT })
@@ -502,7 +502,7 @@ test('snapshot-batch rejects an empty frame list deterministically', async () =>
 		const envelope = await getJson(handle)
 		assert.equal(envelope.ok, false)
 		assert.equal(envelope.kind, 'snapshot-batch')
-		assert.equal(envelope.code, 'STALLION_NO_FRAME')
+		assert.equal(envelope.code, 'ULTRA_STALLION_NO_FRAME')
 		assert.equal(envelope.seq, 'empty')
 		assert.equal(envelope.mgCall, '_mg.patch(card)')
 		assert.match(envelope.error, /frames/)
@@ -510,7 +510,7 @@ test('snapshot-batch rejects an empty frame list deterministically', async () =>
 		const viaPath = await getJson(handle, '/snapshot-batch?frames=abc')
 		assert.equal(viaPath.ok, false)
 		assert.equal(viaPath.kind, 'snapshot-batch')
-		assert.equal(viaPath.code, 'STALLION_NO_FRAME')
+		assert.equal(viaPath.code, 'ULTRA_STALLION_NO_FRAME')
 	} finally {
 		await handle.close()
 	}
@@ -524,7 +524,7 @@ test('snapshot failures are deterministic error envelopes', async () => {
 		const envelope = await getJson(handle)
 		assert.equal(envelope.ok, false)
 		assert.equal(envelope.kind, 'snapshot')
-		assert.equal(envelope.code, 'STALLION_NO_FRAME')
+		assert.equal(envelope.code, 'ULTRA_STALLION_NO_FRAME')
 		assert.equal(envelope.seq, 'bad')
 		assert.equal(envelope.mgCall, '_mg.patch(card)')
 		assert.match(envelope.error, /numeric .frame/)

@@ -28,7 +28,7 @@ import {
 	parseColor,
 	relativeLuminance,
 	startMockServer,
-} from '../../dist/stallion-mock.mjs'
+} from '../../dist/ultra-stallion-mock.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(here, '../..')
@@ -48,7 +48,7 @@ function addText(api, name, attrs) {
 }
 
 function withTempScript(contents, run) {
-	const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'stallion-lint-')), 'scene.js')
+	const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ultra-stallion-lint-')), 'scene.js')
 	fs.writeFileSync(file, contents)
 	try {
 		return run(file)

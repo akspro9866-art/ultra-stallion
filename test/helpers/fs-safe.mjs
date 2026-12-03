@@ -1,16 +1,16 @@
 /**
- * Windows-safe scratch-tree teardown for the Stallion test suites.
+ * Windows-safe scratch-tree teardown for the Ultra Stallion test suites.
  *
  * A plain `fs.rmSync(dir, { recursive: true, force: true })` throws `EBUSY` or
  * `EPERM` on Windows when something still holds a handle — the mock bridge's
- * HTTP socket, a `stallion.json` that was read one tick earlier, or an
+ * HTTP socket, a `ultra-stallion.json` that was read one tick earlier, or an
  * antivirus scanner that opened the file asynchronously. Because these calls
  * sit at the end of a check block, the throw is reported as a test failure and
  * hides the result that actually passed.
  *
  * Same policy as `cavalry-mcp/src/shared/fs-safe.ts`: five retries at 150 ms, and a
  * tree that is already gone counts as success. Kept as a separate file because
- * Stallion ships as a VS Code extension and its `dist/` bundle must not grow a
+ * Ultra Stallion ships as a VS Code extension and its `dist/` bundle must not grow a
  * dependency on anything outside `src/`; this is test-only code.
  */
 import fs from 'node:fs'

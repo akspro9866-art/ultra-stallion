@@ -8,7 +8,7 @@ import { version } from '../../../package.json'
 
 export default async () => {
 	try {
-		const scriptName = 'Stallion.js'
+		const scriptName = 'Ultra Stallion.js'
 		const source = join(__dirname, scriptName)
 		console.log({ source })
 		const isMac = platform() === 'darwin'

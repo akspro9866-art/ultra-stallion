@@ -1,12 +1,12 @@
 // Checkpoint rollback contract: full-scene save/openScene isolation for hosts
 // WITHOUT api.undo or undo grouping (the live Cavalry 2.8.0 shape). Exercises
-// the real production dispatcher from dist/Stallion.js, never a reimplementation.
+// the real production dispatcher from dist/Ultra Stallion.js, never a reimplementation.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import vm from 'node:vm'
 
-const bridge = fs.readFileSync(new URL('../../dist/Stallion.js', import.meta.url), 'utf8')
+const bridge = fs.readFileSync(new URL('../../dist/Ultra Stallion.js', import.meta.url), 'utf8')
 const CP = 'C:/test/checkpoints/tx-cp.cv'
 const request = (extra = {}) => ({
 	type: 'batchEvalAndCapture', transactionId: 'tx-cp', undoGroupName: 'Checkpoint group',

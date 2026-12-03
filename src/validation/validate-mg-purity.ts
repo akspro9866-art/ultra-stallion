@@ -247,7 +247,7 @@ export function injectSceneThemeInsideUndo(
 		)
 	}
 
-	return `api.startUndo("Stallion Scene Execution");\ntry {\n  ${themeStmt}\n${raw}\n} finally {\n  api.endUndo();\n}`
+	return `api.startUndo("Ultra Stallion Scene Execution");\ntry {\n  ${themeStmt}\n${raw}\n} finally {\n  api.endUndo();\n}`
 }
 
 export default validateMgPurity

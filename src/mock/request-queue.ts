@@ -28,7 +28,7 @@ export class RequestQueue {
 	#inFlight = 0
 
 	constructor(options: RequestQueueOptions = {}) {
-		const parsed = Number(options.timeoutMs ?? process.env.STALLION_REQUEST_TIMEOUT_MS ?? DEFAULT_TIMEOUT_MS)
+		const parsed = Number(options.timeoutMs ?? process.env.ULTRA_STALLION_REQUEST_TIMEOUT_MS ?? DEFAULT_TIMEOUT_MS)
 		this.#timeoutMs = Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_TIMEOUT_MS
 	}
 

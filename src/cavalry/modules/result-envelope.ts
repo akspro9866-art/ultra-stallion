@@ -26,7 +26,7 @@ const CANONICAL_RESULT_KINDS = new Set<string>([
  *
  * Live hosts deliver every wrapped script on TWO channels: the shared-context
  * stash (consumed synchronously by `#serveReshaped`) and a loopback
- * `__stallion_result__` POST that `onPost` drains a tick later. Without this
+ * `__ultra_stallion_result__` POST that `onPost` drains a tick later. Without this
  * reshape the loopback overwrites the canonical envelope with the raw
  * wrapper, so a client that asked for `kind: "state"` receives
  * `kind: "result"` — the mock never sees it because it serves introspection

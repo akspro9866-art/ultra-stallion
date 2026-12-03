@@ -9,12 +9,12 @@ request payload.
 
 ## What this software does on your machine
 
-- The Cavalry script (`dist/Stallion.js`) starts `api.WebServer` **inside the
+- The Cavalry script (`dist/Ultra Stallion.js`) starts `api.WebServer` **inside the
   running Cavalry process** and executes posted JavaScript on Cavalry's UI
   thread, one Undo group per script.
 - The VS Code extension installs that script into Cavalry's Scripts folder
-  and posts editor contents to the bridge; it does not read `stallion.json`.
-- The headless mock bridge (`dist/stallion-mock.mjs`) speaks the same protocol
+  and posts editor contents to the bridge; it does not read `ultra-stallion.json`.
+- The headless mock bridge (`dist/ultra-stallion-mock.mjs`) speaks the same protocol
   against an in-memory scene and writes renders to your temp folder.
 - No telemetry, no accounts, no TLS, and no network calls beyond the HTTP
   listener you start.
@@ -22,7 +22,7 @@ request payload.
 ## The risk you are actually taking
 
 `POST /post` executes arbitrary JavaScript in your animation app. Token auth
-is **optional** (`stallion.json` `token`, Bearer on both endpoints):
+is **optional** (`ultra-stallion.json` `token`, Bearer on both endpoints):
 
 - **Bind to localhost wherever possible.** The default `127.0.0.1:8080` keeps
   the bridge on-loopback; changing `host` exposes an unauthenticated scripting

@@ -215,7 +215,7 @@ export function injectSceneThemeInsideUndo(scriptString, themeName = 'neutral') 
   }
 
   // Case 3: No undo wrapper yet — wrap in atomic api.startUndo / try / finally / api.endUndo
-  return `api.startUndo("Stallion Scene Execution");\ntry {\n  ${themeStmt}\n${raw}\n} finally {\n  api.endUndo();\n}`
+  return `api.startUndo("Ultra Stallion Scene Execution");\ntry {\n  ${themeStmt}\n${raw}\n} finally {\n  api.endUndo();\n}`
 }
 
 export default validateMgPurity

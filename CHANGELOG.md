@@ -50,10 +50,10 @@ Fast-loop endpoints for the deterministic refinement pipeline (Stage 4.5).
   attribute values, keyframes (frame + evaluated value), in/out frames,
   parenting, hidden flags and incoming connections into a version-1 state
   document, kept in memory on the bridge (bounded, oldest evicted) and written
-  to a fast temp copy `<temp>/stallion-checkpoint-<id>.cv`. The rollback is one
+  to a fast temp copy `<temp>/ultra-stallion-checkpoint-<id>.cv`. The rollback is one
   host call: delete post-checkpoint layers, re-create deleted ones, re-apply
   values/keyframes/timing/parenting, restore connections (best effort) and the
-  playhead. Unknown snapshot ids fail as `STALLION_UNKNOWN_SNAPSHOT`.
+  playhead. Unknown snapshot ids fail as `ULTRA_STALLION_UNKNOWN_SNAPSHOT`.
 - **`render_frame_fast`** — one downscaled render for the verify loop:
   `scaleFactor` 0.1–1 (or legacy `scale` percent), default output directory is
   the host temp folder, same in-call verification fields as `snapshot`
@@ -79,7 +79,7 @@ Fast-loop endpoints for the deterministic refinement pipeline (Stage 4.5).
 ### Added
 
 - **`npm run deploy`** — builds the production bundle and installs it to the
-  Cavalry user Scripts folder (`%APPDATA%\Cavalry\Scripts\Stallion.js` on
+  Cavalry user Scripts folder (`%APPDATA%\Cavalry\Scripts\Ultra Stallion.js` on
   Windows), verifying the version banner and a byte-identical readback, and
   printing the deployed path, byte size and SHA-256.
 
@@ -115,8 +115,8 @@ Telemetry, batch frame verification, and a headless mock bridge for CI.
   reports file references (Cavalry's scripting host has no binary readback —
   `raw_rgba` is acknowledged with an inline note); the mock bridge serves
   real inline buffers.
-- **Headless mock bridge (`--mock`)**: `node dist/stallion-mock.mjs --mock`
-  (or `STALLION_MOCK=1`) boots the same wire contract against an in-memory
+- **Headless mock bridge (`--mock`)**: `node dist/ultra-stallion-mock.mjs --mock`
+  (or `ULTRA_STALLION_MOCK=1`) boots the same wire contract against an in-memory
   Cavalry 2.8 scene graph — schema-validated node/attribute calls with
   recorded diagnostics, linear / weighted cubic Bézier / magic-easing
   interpolation, undo groups, playhead, connections and a deterministic
@@ -153,9 +153,9 @@ making the bridge usable from automation tools (MCP servers, scripts) — see
   POST otherwise — whichever works in the running build.
 - **Status heartbeat**: before any script has run, `GET /get` serves
   `{kind:"status", stallion, cavalry, scene, frame, unSaved, ts}`.
-- **Optional configuration file** `<Cavalry app data>/stallion.json` with
+- **Optional configuration file** `<Cavalry app data>/ultra-stallion.json` with
   `host`, `port` and `token` keys (fixes the hardcoded-port known issue).
-- **Optional token authentication** (`token` in `stallion.json`) for both POST
+- **Optional token authentication** (`token` in `ultra-stallion.json`) for both POST
   and GET.
 - Expression/render application results now report `applied` and `skipped`
   layer lists through the result channel.
@@ -246,12 +246,12 @@ making the bridge usable from automation tools (MCP servers, scripts) — see
 ### Added
 
 - Send to Cavalry as expression (JavaScript and SkSL)
-- Send data to Stallion from other tools
-- Link to documentation in the Stallion UI
+- Send data to Ultra Stallion from other tools
+- Link to documentation in the Ultra Stallion UI
 
 ### Changed
 
-- The data object expected by Stallion
+- The data object expected by Ultra Stallion
 
 ## [0.2.5] - 2023-06-01
 
@@ -282,7 +282,7 @@ making the bridge usable from automation tools (MCP servers, scripts) — see
 ### Fixed
 
 - ENOENT error when the Cavalry scripts folder doesn't exist
-- Mentions the Stallion script panel in the readme
+- Mentions the Ultra Stallion script panel in the readme
 
 ### Removed
 
@@ -293,7 +293,7 @@ making the bridge usable from automation tools (MCP servers, scripts) — see
 ### Added
 
 - Scripts with a UI now run in a separate context
-- Stallion is installed automatically
+- Ultra Stallion is installed automatically
 - Types for Cavalry 1.5.2
 
 ### Changed
@@ -305,12 +305,12 @@ making the bridge usable from automation tools (MCP servers, scripts) — see
 
 ### Removed
 
-- `Install Stallion` command in favor of auto-install
+- `Install Ultra Stallion` command in favor of auto-install
 - Support for Cavalry versions lower than 1.5.2
 
 ### Fixed
 
-- `ui.scriptLocation` returned the path of the Stallion script
+- `ui.scriptLocation` returned the path of the Ultra Stallion script
 
 ## [0.1.1] - 2023-02-14
 

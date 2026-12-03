@@ -1,5 +1,5 @@
 /**
- * Headless mock bridge for CI (`MockStallionServer`).
+ * Headless mock bridge for CI (`MockUltraStallionServer`).
  * Provides active socket tracking, fast socket teardown with server.closeAllConnections?.(),
  * and deterministic in-memory Cavalry scene mocking.
  */
@@ -14,7 +14,7 @@ import {
 export type { MockServerHandle, MockServerOptions };
 export { startMockServer, MockApi, MockScene };
 
-export class MockStallionServer {
+export class MockUltraStallionServer {
 	#handle: MockServerHandle | null = null;
 	#options: MockServerOptions;
 
@@ -23,12 +23,12 @@ export class MockStallionServer {
 	}
 
 	get port(): number {
-		if (!this.#handle) throw new Error('MockStallionServer has not been started');
+		if (!this.#handle) throw new Error('MockUltraStallionServer has not been started');
 		return this.#handle.port;
 	}
 
 	get host(): string {
-		if (!this.#handle) throw new Error('MockStallionServer has not been started');
+		if (!this.#handle) throw new Error('MockUltraStallionServer has not been started');
 		return this.#handle.host;
 	}
 

@@ -32,7 +32,7 @@ if (mjsFiles.length === 0 && tsTests.length === 0) {
 	process.exit(1)
 }
 
-const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'stallion-ts-tests-'))
+const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ultra-stallion-ts-tests-'))
 try {
 	const compiledTsTests = []
 	for (const tsFile of tsTests) {

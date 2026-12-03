@@ -1,8 +1,8 @@
 name: CI
 
-# The bridge is pure esbuild output — the protocol suite loads dist/Stallion.js
+# The bridge is pure esbuild output — the protocol suite loads dist/Ultra Stallion.js
 # into a vm sandbox with a mock api, and the mock-bridge suite runs the
-# dist/stallion-mock.mjs HTTP server. Neither needs Cavalry or VS Code, so the
+# dist/ultra-stallion-mock.mjs HTTP server. Neither needs Cavalry or VS Code, so the
 # matrix covers every OS across the supported Node range. The VS Code
 # extension-host suite stays out of CI (it needs a downloaded Electron build);
 # run it locally with `npm run test:vscode`.
@@ -48,8 +48,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CAVALRY_LIVE: 'true'
-      STALLION_HOST: 127.0.0.1
-      STALLION_PORT: '8080'
+      ULTRA_STALLION_HOST: 127.0.0.1
+      ULTRA_STALLION_PORT: '8080'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -6,12 +6,12 @@ import install from './commands/install.ts'
 
 // Your extension is activated the very first time the command is executed
 async function activate(context: ExtensionContext) {
-	console.log('Stallion activated')
+	console.log('Ultra Stallion activated')
 	await install()
 	context.subscriptions.push(
-		commands.registerCommand('stallion.post', post),
-		commands.registerCommand('stallion.postas', () => postas(context)),
-		commands.registerCommand('stallion.insert', () => insert(context)),
+		commands.registerCommand('ultra-stallion.post', post),
+		commands.registerCommand('ultra-stallion.postas', () => postas(context)),
+		commands.registerCommand('ultra-stallion.insert', () => insert(context)),
 	)
 }
 

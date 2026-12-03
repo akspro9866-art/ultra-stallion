@@ -12,13 +12,13 @@
  *   - beatBBoxes          world-space bounding boxes of the mutated layers,
  *                         evaluated at the caller's requested beat frames
  *
- * This file is a string because the receipt runs inside code that Stallion
+ * This file is a string because the receipt runs inside code that Ultra Stallion
  * hands to `api.exec` — Cavalry's scripting host, no Node APIs, no crypto
  * module. The digest is a dual-lane FNV-1a over a canonical scene string:
  * deterministic, not cryptographic — identical scenes always hash identically
  * and any change to nodes, connections or keyframe counts changes the hash.
  *
- * The runtime defines (idempotently) on a `__stallionReceipt` namespace:
+ * The runtime defines (idempotently) on a `__ultraStallionReceipt` namespace:
  *   .read(fn)          — safe read, null on throw
  *   .facts()           — {layers:[{id,type,keyframes}], connections:[]}
  *   .hash(facts)       — sceneStateHash string
@@ -27,7 +27,7 @@
  */
 
 export const RECEIPT_RUNTIME = `
-var __stallionReceipt = (function () {
+var __ultraStallionReceipt = (function () {
 	var MAX_CONSOLE_ENTRIES = 64;
 	var MAX_CONSOLE_TEXT = 240;
 	var MAX_BEAT_FRAMES = 32;

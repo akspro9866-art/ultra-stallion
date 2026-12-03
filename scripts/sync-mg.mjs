@@ -45,7 +45,7 @@ function bundleAndEvaluate(entry, workDir, name) {
 	return require(file)
 }
 
-const workDir = mkdtempSync(path.join(tmpdir(), 'stallion-sync-mg-'))
+const workDir = mkdtempSync(path.join(tmpdir(), 'ultra-stallion-sync-mg-'))
 try {
 	const helpers = bundleAndEvaluate(sources.helpers, workDir, 'mg-helpers')
 	const manifest = bundleAndEvaluate(sources.manifest, workDir, 'mg-manifest')

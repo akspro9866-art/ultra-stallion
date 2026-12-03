@@ -68,7 +68,7 @@ export function executeOnMock(
 		api,
 		console: sandboxConsole,
 		__result: undefined,
-		__stallionState: undefined,
+		__ultraStallionState: undefined,
 		cavalry: {
 			versionLessThan: () => false,
 			Path: class {
@@ -91,8 +91,8 @@ export function executeOnMock(
 			// survives between calls, exactly like a live shared script context.
 			const ctx = options.context as unknown as Record<string, unknown>
 			ctx.__result = undefined
-			ctx.__stallionState = undefined
-			ctx.__stallionRunConsole = sandboxConsole
+			ctx.__ultraStallionState = undefined
+			ctx.__ultraStallionRunConsole = sandboxConsole
 			result = vm.runInContext(`var __returned = (${trimmed}); typeof __result === 'undefined' ? __returned : __result`, options.context, {
 				timeout: 30_000,
 			})

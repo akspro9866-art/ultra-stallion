@@ -109,15 +109,15 @@ export function normalizeCheckpointJob(parsed: Record<string, unknown>): { job: 
 export function normalizeRollbackJob(parsed: Record<string, unknown>): { job: RollbackJob } | { error: CheckpointError } {
 	const state = parsed.state
 	if (!state || typeof state !== 'object' || Array.isArray(state)) {
-		return { error: { code: 'STALLION_BAD_REQUEST', error: 'rollback requires a `state` object (from checkpoint).' } }
+		return { error: { code: 'ULTRA_STALLION_BAD_REQUEST', error: 'rollback requires a `state` object (from checkpoint).' } }
 	}
 	const doc = state as CheckpointStateDoc
 	if (doc.version !== 1 || !Array.isArray(doc.layers)) {
-		return { error: { code: 'STALLION_BAD_REQUEST', error: 'rollback state must be a version-1 checkpoint document with a `layers` array.' } }
+		return { error: { code: 'ULTRA_STALLION_BAD_REQUEST', error: 'rollback state must be a version-1 checkpoint document with a `layers` array.' } }
 	}
 	const serialized = JSON.stringify(doc)
 	if (serialized.length > CHECKPOINT_MAX_STATE_CHARS) {
-		return { error: { code: 'STALLION_BAD_REQUEST', error: `rollback state exceeds ${CHECKPOINT_MAX_STATE_CHARS} characters.` } }
+		return { error: { code: 'ULTRA_STALLION_BAD_REQUEST', error: `rollback state exceeds ${CHECKPOINT_MAX_STATE_CHARS} characters.` } }
 	}
 	return {
 		job: {
@@ -145,7 +145,7 @@ var __num = function (v, fallback) { var n = Number(v); return isFinite(n) ? n :
 var __writeFastCopy = function (snapshotId, state) {
 	try {
 		var __temp = String(api.getTempFolder()).replace(/\\\\/g, '/').replace(/\\/+$/, '');
-		var __file = __temp + '/stallion-checkpoint-' + String(snapshotId).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 80) + '.cv';
+		var __file = __temp + '/ultra-stallion-checkpoint-' + String(snapshotId).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 80) + '.cv';
 		if (api.writeToFile(__file, JSON.stringify(state), true)) return __file;
 	} catch (e) {}
 	return null;
@@ -154,7 +154,7 @@ var __started = Date.now();
 var __prevComp = __read(function () { return api.getActiveComp(); });
 var __compId = __cp.compId || __prevComp;
 if (!__compId) {
-	return { ok: false, kind: 'checkpoint', seq: __cp.seq, error: 'No active comp to checkpoint.', code: 'STALLION_NO_ACTIVE_COMP' };
+	return { ok: false, kind: 'checkpoint', seq: __cp.seq, error: 'No active comp to checkpoint.', code: 'ULTRA_STALLION_NO_ACTIVE_COMP' };
 }
 var __prevFrame = __num(__read(function () { return api.getFrame(); }), 0);
 var __ids = __cp.layerIds && __cp.layerIds.length
@@ -253,7 +253,7 @@ var __started = Date.now();
 var __prevComp = __read(function () { return api.getActiveComp(); });
 var __compId = __rb.compId || __prevComp;
 if (!__compId) {
-	return { ok: false, kind: 'rollback', seq: __rb.seq, error: 'No active comp to roll back.', code: 'STALLION_NO_ACTIVE_COMP' };
+	return { ok: false, kind: 'rollback', seq: __rb.seq, error: 'No active comp to roll back.', code: 'ULTRA_STALLION_NO_ACTIVE_COMP' };
 }
 if (__rb.compId && __rb.compId !== __prevComp) { __read(function () { return api.setActiveComp(__rb.compId); }); }
 var __state = __rb.state;

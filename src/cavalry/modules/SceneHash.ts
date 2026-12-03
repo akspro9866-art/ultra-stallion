@@ -1,7 +1,7 @@
 /**
  * Live-side fast scene-tree checksum (kind: 'scene_hash').
  *
- * This file is a string runner because it executes inside code Stallion hands
+ * This file is a string runner because it executes inside code Ultra Stallion hands
  * to `api.exec` — Cavalry's scripting host: no Node APIs, no crypto module.
  * The digest mirrors the mock bridge's `scene-hash.ts`: a dual-lane FNV-1a
  * over `comp(<id>)`, `layers(<id1>,<id2>,...)` in hierarchy order and one

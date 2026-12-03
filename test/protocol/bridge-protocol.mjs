@@ -1,5 +1,5 @@
 /**
- * Bridge protocol smoke test for dist/Stallion.js — no Cavalry required.
+ * Bridge protocol smoke test for dist/Ultra Stallion.js — no Cavalry required.
  *
  * Loads the compiled bridge into a sandbox with a mock `api`/`ui`/`cavalry`
  * and drives the v0.9 protocol:
@@ -10,7 +10,7 @@
  *   3. script results via the loopback WebClient POST (isolated context)
  *   4. error capture from thrown scripts
  *   5. expression-type posts report applied/skipped lists
- *   6. stallion.json config: host/port/token honoured
+ *   6. ultra-stallion.json config: host/port/token honoured
  *
  * Run: node test/protocol/bridge-protocol.mjs   (exit 0 = all assertions passed)
  */
@@ -26,7 +26,7 @@ import { removeTreeSync } from '../helpers/fs-safe.mjs'
 // against the drive letter are exactly the platform-specific path arithmetic
 // this suite has to stay free of.
 const here = path.dirname(fileURLToPath(import.meta.url))
-const dist = path.resolve(here, '../../dist/Stallion.js')
+const dist = path.resolve(here, '../../dist/Ultra Stallion.js')
 const code = fs.readFileSync(dist, 'utf8')
 
 function makeMockApi({ appDataFolder = null, execMode = 'shared' } = {}) {
@@ -61,12 +61,12 @@ function makeMockApi({ appDataFolder = null, execMode = 'shared' } = {}) {
       }
     },
     getAppDataFolder: () => appDataFolder,
-    filePathExists: (p) => typeof p === 'string' && p.endsWith('stallion.json'),
+    filePathExists: (p) => typeof p === 'string' && p.endsWith('ultra-stallion.json'),
     readFromFile: (p) => fs.readFileSync(p, 'utf8'),
     exec(scriptId, script) {
       state.lastScriptId = scriptId
       if (execMode === 'shared') {
-        // shared context: the wrapper's globalThis IS Stallion's
+        // shared context: the wrapper's globalThis IS Ultra Stallion's
         vm.runInContext(script, api.__realm)
       } else {
         // isolated context: only api is injected, globalThis is fresh
@@ -105,7 +105,7 @@ function makeMockApi({ appDataFolder = null, execMode = 'shared' } = {}) {
   }
   const cavalry = { versionLessThan: () => false }
   const ctx = vm.createContext({ api, ui, cavalry, console })
-  api.__realm = ctx // shared-context exec runs inside Stallion's own realm
+  api.__realm = ctx // shared-context exec runs inside Ultra Stallion's own realm
   vm.runInContext(code, ctx)
   return { state, api, tick: () => callbackObject.onPost(), post: (payload) => state.queue.push({ result: JSON.stringify(payload) }) }
 }
@@ -189,10 +189,10 @@ const served = (m) => JSON.parse(m.state.served)
   console.log('✔ expression post reports applied/skipped lists')
 }
 
-// 6. stallion.json config: port + token
+// 6. ultra-stallion.json config: port + token
 {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stallion-cfg-'))
-  fs.writeFileSync(path.join(dir, 'stallion.json'), JSON.stringify({ port: 9090, token: 'sekrit' }))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ultra-stallion-cfg-'))
+  fs.writeFileSync(path.join(dir, 'ultra-stallion.json'), JSON.stringify({ port: 9090, token: 'sekrit' }))
   const m = makeMockApi({ appDataFolder: dir })
   assert.deepEqual(m.state.listenArgs, { host: '127.0.0.1', port: 9090 })
   assert.equal(m.state.tokenAuth, 'sekrit')
@@ -201,7 +201,7 @@ const served = (m) => JSON.parse(m.state.served)
   const r = served(m)
   assert.equal(r.result, 1)
   removeTreeSync(dir)
-  console.log('✔ stallion.json overrides port and enables token auth')
+  console.log('✔ ultra-stallion.json overrides port and enables token auth')
 }
 
 // 7. deterministic receipt: sceneStateHash + consoleDiagnostics + beatBBoxes

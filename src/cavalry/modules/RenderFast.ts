@@ -42,7 +42,7 @@ export function normalizeRenderFrameFastJob(
 ): { job: RenderFrameFastJob } | { error: RenderFrameFastError } {
 	const frame = Number(parsed.frame ?? parsed.t)
 	if (!Number.isFinite(frame)) {
-		return { error: { code: 'STALLION_NO_FRAME', error: 'render_frame_fast requires a numeric `frame` (or `t`).' } }
+		return { error: { code: 'ULTRA_STALLION_NO_FRAME', error: 'render_frame_fast requires a numeric `frame` (or `t`).' } }
 	}
 	// `scaleFactor` is the 0..1 form the refinement loop thinks in; `scale` is
 	// the renderPNGFrame percentage. Either is accepted, scaleFactor wins.
@@ -103,7 +103,7 @@ var __prevComp = __read(function () { return api.getActiveComp(); });
 var __prevFrame = __num(__read(function () { return api.getFrame(); }), 0);
 if (__rf.compId && __rf.compId !== __prevComp) { __read(function () { return api.setActiveComp(__rf.compId); }); }
 var __ok = true, __error = null, __code = null;
-if (!(__rf.compId || __prevComp)) { __ok = false; __error = 'No active comp to render.'; __code = 'STALLION_NO_ACTIVE_COMP'; }
+if (!(__rf.compId || __prevComp)) { __ok = false; __error = 'No active comp to render.'; __code = 'ULTRA_STALLION_NO_ACTIVE_COMP'; }
 try { if (__ok && __rf.frame !== __prevFrame) api.setFrame(__rf.frame); } catch (e) { __ok = false; __error = String(e && e.message ? e.message : e); __code = 'STALLION_RENDER_FAILED'; }
 var __target = __rf.outDir + '/' + __rf.fileName;
 if (__ok) {

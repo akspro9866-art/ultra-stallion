@@ -90,13 +90,13 @@ export const DEFAULT_ATTRS = [
  * prose, which is why the envelope carries both.
  */
 export const ERROR_CODES = {
-	BAD_REQUEST: 'STALLION_BAD_REQUEST',
+	BAD_REQUEST: 'ULTRA_STALLION_BAD_REQUEST',
 	MISSING_SEQ: 'STALLION_MISSING_SEQ',
 	EXEC_FAILED: 'STALLION_EXEC_FAILED',
-	NO_COMP: 'STALLION_NO_ACTIVE_COMP',
-	NO_FRAME: 'STALLION_NO_FRAME',
+	NO_COMP: 'ULTRA_STALLION_NO_ACTIVE_COMP',
+	NO_FRAME: 'ULTRA_STALLION_NO_FRAME',
 	BAD_LAYER: 'STALLION_UNKNOWN_LAYER',
-	UNKNOWN_SNAPSHOT: 'STALLION_UNKNOWN_SNAPSHOT',
+	UNKNOWN_SNAPSHOT: 'ULTRA_STALLION_UNKNOWN_SNAPSHOT',
 	RENDER_FAILED: 'STALLION_RENDER_FAILED',
 	UNAUTHORISED: 'STALLION_UNAUTHORISED',
 } as const
@@ -353,7 +353,7 @@ if (__rb.compId && __rb.compId !== __prevComp) { __read(function () { api.setAct
 // An empty scene and a scene with no comp open are different states, and collapsing
 // them into total:0 forces the caller to guess. Say which one it is.
 if (!__compId) {
-	return { ok: false, kind: __rb.kind, seq: __rb.seq, error: 'No active comp to read back.', code: 'STALLION_NO_ACTIVE_COMP' };
+	return { ok: false, kind: __rb.kind, seq: __rb.seq, error: 'No active comp to read back.', code: 'ULTRA_STALLION_NO_ACTIVE_COMP' };
 }
 
 var __slug = function (text) {
@@ -579,7 +579,7 @@ if (__sn.compId && __sn.compId !== __prevComp) { __read(function () { api.setAct
 var __dir = __sn.outDir || (api.getHomeFolder() + '/.stallion/snapshots');
 var __target = __dir + '/' + __sn.fileName;
 var __ok = true, __error = null, __code = null;
-if (!(__sn.compId || __prevComp)) { __ok = false; __error = 'No active comp to render.'; __code = 'STALLION_NO_ACTIVE_COMP'; }
+if (!(__sn.compId || __prevComp)) { __ok = false; __error = 'No active comp to render.'; __code = 'ULTRA_STALLION_NO_ACTIVE_COMP'; }
 try { if (__ok && __sn.frame !== __prevFrame) api.setFrame(__sn.frame); } catch (e) { __ok = false; __error = String(e && e.message ? e.message : e); __code = 'STALLION_RENDER_FAILED'; }
 if (__ok) {
 	try { api.renderPNGFrame(__target, __sn.scale); } catch (e2) { __ok = false; __error = String(e2 && e2.message ? e2.message : e2); __code = 'STALLION_RENDER_FAILED'; }
@@ -684,7 +684,7 @@ var __prevFrame = __num(__read(function () { return api.getFrame(); }), 0);
 if (__sb.compId && __sb.compId !== __prevComp) { __read(function () { api.setActiveComp(__sb.compId); }); }
 var __compId = __sb.compId || __prevComp;
 if (!__compId) {
-	return { ok: false, kind: 'snapshot-batch', seq: __sb.seq, error: 'No active comp to render.', code: 'STALLION_NO_ACTIVE_COMP', frames: [] };
+	return { ok: false, kind: 'snapshot-batch', seq: __sb.seq, error: 'No active comp to render.', code: 'ULTRA_STALLION_NO_ACTIVE_COMP', frames: [] };
 }
 var __dir = __sb.outDir || (api.getHomeFolder() + '/.stallion/snapshots');
 var __all = __read(function () { return api.getCompLayers(false); }) || [];

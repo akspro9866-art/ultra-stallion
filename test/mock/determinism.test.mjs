@@ -18,7 +18,7 @@ import {
 	DETERMINISM_ORDERS,
 	lintDeterminismSource,
 	normalizeDeterminismJob,
-} from '../../dist/stallion-mock.mjs'
+} from '../../dist/ultra-stallion-mock.mjs'
 
 const PURE_CODE = '(t, seed, width) => ({ t, v: ((t * 2654435761 + seed * 40503 + width) >>> 0) % 1000 })'
 const COUNTER_CODE = 'let calls = 0; function frame(t, seed, width) { calls += 1; return { t, calls }; }'
@@ -236,14 +236,14 @@ test('limits: probe count, frameCount and code bytes are schema-rejected', async
 			const envelope = await check(handle, { seq: 'det-limit', code: PURE_CODE, ...extra })
 			assert.equal(envelope.ok, false, JSON.stringify(extra))
 			assert.equal(envelope.kind, DETERMINISM_TYPE)
-			assert.equal(envelope.code, 'STALLION_BAD_REQUEST')
+			assert.equal(envelope.code, 'ULTRA_STALLION_BAD_REQUEST')
 			assert.equal(envelope.seq, 'det-limit')
 			assert.match(envelope.error, pattern)
 		}
 		// missing code entirely
 		const missing = await check(handle, { seq: 'det-nocode' })
 		assert.equal(missing.ok, false)
-		assert.equal(missing.code, 'STALLION_BAD_REQUEST')
+		assert.equal(missing.code, 'ULTRA_STALLION_BAD_REQUEST')
 		assert.match(missing.error, /non-empty/)
 	})
 })
@@ -282,7 +282,7 @@ test('seq matching: the latest result replaces and both outcomes echo the seq', 
 		const c = await check(handle, { seq: 'det-c', code: '' })
 		assert.equal(c.seq, 'det-c')
 		assert.equal(c.ok, false)
-		assert.equal(c.code, 'STALLION_BAD_REQUEST')
+		assert.equal(c.code, 'ULTRA_STALLION_BAD_REQUEST')
 	})
 })
 
@@ -347,5 +347,5 @@ test('normalizeDeterminismJob sorts and dedupes probes and applies defaults', ()
 	assert.equal(normalized.job.budgetMs, 30000)
 	const rejected = normalizeDeterminismJob({ code: '(t) => t', frames: [] })
 	assert.ok('error' in rejected)
-	assert.equal(rejected.code, 'STALLION_BAD_REQUEST')
+	assert.equal(rejected.code, 'ULTRA_STALLION_BAD_REQUEST')
 })

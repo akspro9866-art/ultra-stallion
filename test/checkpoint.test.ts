@@ -18,7 +18,7 @@ describe('stallion: checkpoint and filesystem safety tests', () => {
 		const nonExistent = path.join(os.tmpdir(), `non-existent-${Date.now()}`);
 		assert.doesNotThrow(() => safeRm(nonExistent));
 
-		const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'stallion-safe-rm-'));
+		const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ultra-stallion-safe-rm-'));
 		const tempFile = path.join(tempDir, 'file.txt');
 		fs.writeFileSync(tempFile, 'data');
 		safeRm(tempDir);
@@ -31,7 +31,7 @@ describe('stallion: checkpoint and filesystem safety tests', () => {
 	});
 
 	test('writeCheckpointManifest normalizes paths, fsyncs, and reads back cleanly', async () => {
-		const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'stallion-cp-test-'));
+		const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ultra-stallion-cp-test-'));
 		const manifestPath = path.join(tempDir, 'nested', 'manifest.json');
 		const manifestData = {
 			version: 1,

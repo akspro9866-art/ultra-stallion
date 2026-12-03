@@ -4,10 +4,10 @@ import { MG_HELPERS_SOURCE, MG_RUNTIME_VERSION } from './modules/mgRuntime.ts'
 const SUPPORTED_VERSION = '2.4.0'
 const invalid = cavalry.versionLessThan(SUPPORTED_VERSION)
 if (invalid) {
-	throw new Error(`Stallion requires Cavalry ${SUPPORTED_VERSION} or higher`)
+	throw new Error(`Ultra Stallion requires Cavalry ${SUPPORTED_VERSION} or higher`)
 }
 
-// Optional overrides from <app data>/stallion.json — see Callbacks.loadConfig.
+// Optional overrides from <app data>/ultra-stallion.json — see Callbacks.loadConfig.
 const config = Callbacks.loadConfig()
 
 const server = new api.WebServer()
@@ -30,20 +30,20 @@ const mgPreload = `;(function () {
 		__g._mg = _mg;
 		__g._rb = _rb;
 	} catch (e) {
-		console.warn('Stallion: _mg preload skipped: ' + String(e && e.message ? e.message : e));
+		console.warn('Ultra Stallion: _mg preload skipped: ' + String(e && e.message ? e.message : e));
 	}
 })()`
-if (!api.exec('io.scenery.stallion.mg-preload', mgPreload)) {
-	console.warn('Stallion: _mg preload exec failed; batch-step falls back to inline runtime')
+if (!api.exec('io.scenery.ultra-stallion.mg-preload', mgPreload)) {
+	console.warn('Ultra Stallion: _mg preload exec failed; batch-step falls back to inline runtime')
 }
 server.addCallbackObject(cb)
 server.setHighFrequency()
 if (config.token) {
 	(server as unknown as { setTokenAuthentication(token: string): void }).setTokenAuthentication(config.token)
-	console.warn('Stallion: token authentication enabled via stallion.json')
+	console.warn('Ultra Stallion: token authentication enabled via ultra-stallion.json')
 } else {
 	console.warn(
-		`Stallion: no token configured — ${config.host}:${config.port} accepts unauthenticated script execution. Keep the default 127.0.0.1 bind, or set "token" in stallion.json if the port is reachable by anything else.`,
+		`Ultra Stallion: no token configured — ${config.host}:${config.port} accepts unauthenticated script execution. Keep the default 127.0.0.1 bind, or set "token" in ultra-stallion.json if the port is reachable by anything else.`,
 	)
 }
 
@@ -54,7 +54,7 @@ const Align = { CENTRE: 1 as 0 | 1 | 2 }
 const label = new ui.Label(`v${VERSION} — listening on ${config.host}:${config.port} — _mg ${MG_RUNTIME_VERSION}`)
 label.setAlignment(Align.CENTRE)
 const readme = new ui.Label(
-	'[Documentation](https://github.com/akspro9866-art/stallion#readme)',
+	'[Documentation](https://github.com/akspro9866-art/ultra-stallion#readme)',
 )
 readme.setAlignment(Align.CENTRE)
 
@@ -62,6 +62,6 @@ const layout = new ui.VLayout()
 layout.addStretch()
 layout.add(label, readme)
 layout.addStretch()
-ui.setTitle('Stallion')
+ui.setTitle('Ultra Stallion')
 ui.add(layout)
 ui.show()

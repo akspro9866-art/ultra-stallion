@@ -1,19 +1,19 @@
-<img src="./images/icon.png" alt="Stallion icon" align="left" width="86" style="margin-right: -15px;" />
+<img src="./images/icon.png" alt="Ultra Stallion icon" align="left" width="86" style="margin-right: -15px;" />
 
-# Stallion
+# Ultra Stallion
 
 <br/>
 
-![CI](https://github.com/akspro9866-art/stallion/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/akspro9866-art/ultra-stallion/actions/workflows/ci.yml/badge.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Node.js 20 | 22 | 24](https://img.shields.io/badge/Node.js-20%20%7C%2022%20%7C%2024-339933?logo=node.js&logoColor=white)
 
 **A scripting bridge for [Cavalry](https://cavalry.scenegroup.co/): drive a live scene over HTTP,
 capture what changed, and verify rendered frames — from VS Code, an MCP server, or CI.**
 
-Stallion is two pieces that share one wire contract:
+Ultra Stallion is two pieces that share one wire contract:
 
-- a Cavalry script (`Stallion.js`) that starts an HTTP server inside the running Cavalry process, and
+- a Cavalry script (`Ultra Stallion.js`) that starts an HTTP server inside the running Cavalry process, and
 - a VS Code extension that installs and launches that script and sends editor contents to it.
 
 On top of the original fire-and-forget bridge, this fork adds a result channel, deterministic
@@ -28,7 +28,7 @@ a headless mock bridge that speaks the same protocol without Cavalry.
 
 ## What it does in 20 seconds
 
-Stallion turns a running Cavalry instance into a scriptable HTTP endpoint: POST a script, poll one
+Ultra Stallion turns a running Cavalry instance into a scriptable HTTP endpoint: POST a script, poll one
 GET slot for the result, and get back a deterministic receipt (scene hash, console diagnostics,
 beat bounding boxes) plus optional frame snapshots — so an agent, an editor or CI can build a
 scene, verify what changed and render proof frames without touching the UI. A headless mock speaks
@@ -47,9 +47,9 @@ optional). No Cavalry? The mock path below needs only Node.
    ```
 
 2. Install and enable the bridge, either:
-   - **Live:** `npm run deploy` copies `dist/Stallion.js` into Cavalry's Scripts folder; then open
-     Cavalry and run **Scripts → Stallion**, or
-   - **Mock:** `node dist/stallion-mock.mjs --mock` — same protocol, in-memory scene.
+   - **Live:** `npm run deploy` copies `dist/Ultra Stallion.js` into Cavalry's Scripts folder; then open
+     Cavalry and run **Scripts → Ultra Stallion**, or
+   - **Mock:** `node dist/ultra-stallion-mock.mjs --mock` — same protocol, in-memory scene.
 
    The VS Code extension (F5 from this repo, or `npx @vscode/vsce package` then *Install from VSIX*)
    installs the script automatically on activation — see [Build and install](#build-and-install).
@@ -95,7 +95,7 @@ start at [Bridge protocol (v0.11)](#bridge-protocol-v011).
 ## How it fits
 
 ```
-automation client                     Stallion inside Cavalry                 scene
+automation client                     Ultra Stallion inside Cavalry                 scene
 ─────────────────                     ───────────────────────                 ─────
 cavalry-mcp / refclone / curl
         │
@@ -109,13 +109,13 @@ cavalry-mcp / refclone / curl
 
 The bridge lives in the Cavalry process. Clients only need HTTP access to
 `http://127.0.0.1:8080`; they do not need to be VS Code extensions and they do not need a plugin
-inside Cavalry beyond Stallion itself.
+inside Cavalry beyond Ultra Stallion itself.
 
 | Project | Role |
 | --- | --- |
-| **Stallion** (this repository) | HTTP bridge inside Cavalry, VS Code sender, headless mock |
+| **Ultra Stallion** (this repository) | HTTP bridge inside Cavalry, VS Code sender, headless mock |
 | [cavalry-mcp](https://github.com/akspro9866-art/ultra-cavalry-mcp) | MCP server that batches `_mg` scripts and talks to this bridge |
-| [refclone](https://github.com/akspro9866-art/refclone) | Reference-video reproduction pipeline; uses cavalry-mcp and a read-only Stallion client for frame evidence |
+| [refclone](https://github.com/akspro9866-art/refclone) | Reference-video reproduction pipeline; uses cavalry-mcp and a read-only Ultra Stallion client for frame evidence |
 
 ## Requirements
 
@@ -143,36 +143,36 @@ but never exits. The production build writes:
 
 | Output | Purpose |
 | --- | --- |
-| `dist/Stallion.js` | The bundled Cavalry script that runs inside Cavalry |
+| `dist/Ultra Stallion.js` | The bundled Cavalry script that runs inside Cavalry |
 | `dist/extension.js` | The VS Code extension (CommonJS, `vscode` external) |
-| `dist/stallion-mock.mjs` | The headless mock bridge CLI (ESM, executable) |
+| `dist/ultra-stallion-mock.mjs` | The headless mock bridge CLI (ESM, executable) |
 
 `dist/` is build output and is not tracked; a fresh checkout has to run the build before using the
 extension, the mock CLI or the protocol test. CI does this on every push.
 
-### 2. Get `Stallion.js` into Cavalry
+### 2. Get `Ultra Stallion.js` into Cavalry
 
-The VS Code extension installs it automatically on activation: it copies `dist/Stallion.js` to
-`<home>/AppData/Roaming/Cavalry/Scripts/Stallion.js` on Windows or
-`<home>/Library/Application Support/Cavalry/Scripts/Stallion.js` on macOS, and skips the copy when
+The VS Code extension installs it automatically on activation: it copies `dist/Ultra Stallion.js` to
+`<home>/AppData/Roaming/Cavalry/Scripts/Ultra Stallion.js` on Windows or
+`<home>/Library/Application Support/Cavalry/Scripts/Ultra Stallion.js` on macOS, and skips the copy when
 the installed file already carries the same version banner.
 
 Without VS Code, run `npm run deploy` — it builds the production bundle and copies
-`dist/Stallion.js` into that same `Cavalry/Scripts` folder (printing the deployed path,
+`dist/Ultra Stallion.js` into that same `Cavalry/Scripts` folder (printing the deployed path,
 byte size and SHA-256), or copy the file yourself.
 
 ### 3. Start the bridge
 
-Open Cavalry and run **Scripts → Stallion**. The script:
+Open Cavalry and run **Scripts → Ultra Stallion**. The script:
 
 - checks the Cavalry version and throws if it is below 2.4.0,
-- reads the optional `stallion.json` (see [Configuration](#configuration)),
+- reads the optional `ultra-stallion.json` (see [Configuration](#configuration)),
 - starts `api.WebServer` on the configured host and port,
 - serves a status heartbeat on `GET /get`,
 - shows a small panel with the version and listening address, plus a documentation link.
 
 The bridge stops if Cavalry saves or opens a scene, because Cavalry resets script contexts. Re-run
-**Scripts → Stallion** afterwards. This is a Cavalry limitation, not a bridge crash.
+**Scripts → Ultra Stallion** afterwards. This is a Cavalry limitation, not a bridge crash.
 
 ### 4. The VS Code extension (optional)
 
@@ -186,9 +186,9 @@ The bridge stops if Cavalry saves or opens a scene, because Cavalry resets scrip
 ### 5. No Cavalry? Boot the mock
 
 ```bash
-node dist/stallion-mock.mjs --mock
+node dist/ultra-stallion-mock.mjs --mock
 # or
-STALLION_MOCK=1 node dist/stallion-mock.mjs
+ULTRA_STALLION_MOCK=1 node dist/ultra-stallion-mock.mjs
 ```
 
 It listens on `127.0.0.1:8080` by default and speaks the same `POST /post` / `GET /get` contract
@@ -211,7 +211,7 @@ Cavalry's Log window should show:
 
 ```text
 [Info]
-JavaScript: Stallion: Script successfully executed
+JavaScript: Ultra Stallion: Script successfully executed
 ```
 
 ### Send To Cavalry As…
@@ -245,11 +245,11 @@ Pick the context so only the types valid there are exposed:
 
 There are two independent sides. Keep them in sync if you change the port.
 
-### Cavalry side — `<Cavalry app data>/stallion.json`
+### Cavalry side — `<Cavalry app data>/ultra-stallion.json`
 
 The file lives in Cavalry's application data folder, i.e. the folder returned by
-`api.getAppDataFolder()` — usually `%APPDATA%\Cavalry\stallion.json` on Windows and
-`~/Library/Application Support/Cavalry/stallion.json` on macOS.
+`api.getAppDataFolder()` — usually `%APPDATA%\Cavalry\ultra-stallion.json` on Windows and
+`~/Library/Application Support/Cavalry/ultra-stallion.json` on macOS.
 
 ```json
 {
@@ -278,7 +278,7 @@ prevents the bridge from starting. Token auth is applied with `server.setTokenAu
 The extension posts to `stallion.address` (default `127.0.0.1`) and `stallion.port` (default `8080`)
 read from VS Code settings. These settings are not contributed in the extension manifest, so set
 them in `settings.json` when the Cavalry-side port changes. The extension does not read
-`stallion.json`; it only sends HTTP requests.
+`ultra-stallion.json`; it only sends HTTP requests.
 
 ## Bridge protocol (v0.11)
 
@@ -344,10 +344,10 @@ multiplexed by `type` and matched by `seq`.
 | `snapshot-batch` | Render up to 64 frames in one host call, with per-frame layers and boxes. |
 | `render-frames` | Render up to 2000 frames at verification resolution in one call. |
 | `batch_inspect` | Geometry-only multi-frame readback: scrub the playhead across up to 64 frames, return each layer's world-space box (`{x, y, w, h, cx, cy}`) plus requested attributes as one compact timeline matrix, restore the playhead. No pixels — this is the endpoint a refinement loop polls. |
-| `checkpoint` | Serialize the managed layers' attribute/keyframe/connection state under a `snapshotId`. The state is kept in memory on the bridge and written to a fast temp copy (`<temp>/stallion-checkpoint-<id>.cv`). |
+| `checkpoint` | Serialize the managed layers' attribute/keyframe/connection state under a `snapshotId`. The state is kept in memory on the bridge and written to a fast temp copy (`<temp>/ultra-stallion-checkpoint-<id>.cv`). |
 | `rollback` | Restore a checkpoint in one host call: delete post-checkpoint layers, re-create deleted ones, re-apply values/keyframes/timing/parenting, restore the playhead. |
 | `render_frame_fast` | Render one frame at a `scaleFactor` downscale to the OS temp directory (default) with the same in-call verification fields as `snapshot`. |
-| `__stallion_result__` | Internal loopback channel. Clients must not send it. |
+| `__ultra_stallion_result__` | Internal loopback channel. Clients must not send it. |
 
 Requests missing `type`, or missing both `code` and `path`, are logged to Cavalry's console and do
 **not** produce a new `/get` payload. Always send `seq` and enforce your own timeout.
@@ -358,7 +358,7 @@ Every handled request replaces the payload served by `GET /get`. A script result
 
 ```json
 {
-  "type": "__stallion_result__",
+  "type": "__ultra_stallion_result__",
   "kind": "result",
   "seq": "demo-1",
   "ok": true,
@@ -410,7 +410,7 @@ bridge also serves the literal path `POST /batch_inspect` and answers with the i
 type/name/parent/in/out/hidden/attrs/animated/keyframes/connections) and `tmpFile`. `rollback`
 returns `restoredFrame`, `deleted` (post-checkpoint layers), `recreated` (`{from, to}` id map),
 `reappliedCount`, `keyframesRestored` and `connectionsRestored`/`connectionsSkipped`. An unknown
-`snapshotId` is a `STALLION_UNKNOWN_SNAPSHOT` error envelope, never a partial restore.
+`snapshotId` is a `ULTRA_STALLION_UNKNOWN_SNAPSHOT` error envelope, never a partial restore.
 
 #### `render_frame_fast` envelope
 
@@ -448,7 +448,7 @@ console.log(payload.ok, payload.result)
 ```
 
 With token auth enabled, add `authorization: "Bearer <token>"` to both requests. The VS Code
-extension does not send a token, so leave `stallion.json` token empty when using the extension.
+extension does not send a token, so leave `ultra-stallion.json` token empty when using the extension.
 
 ### Status heartbeat
 
@@ -485,7 +485,7 @@ Failures carry a stable code so a client does not have to match prose:
   "ok": false,
   "kind": "snapshot",
   "seq": "demo-1",
-  "code": "STALLION_NO_FRAME",
+  "code": "ULTRA_STALLION_NO_FRAME",
   "error": "snapshot requires a numeric `frame` (or `t`)."
 }
 ```
@@ -493,10 +493,10 @@ Failures carry a stable code so a client does not have to match prose:
 | Code | Emitted when |
 | --- | --- |
 | `STALLION_EXEC_FAILED` | `api.exec` could not run a readback, snapshot or snapshot-batch script |
-| `STALLION_NO_ACTIVE_COMP` | No comp is open or selected |
-| `STALLION_NO_FRAME` | A snapshot has no numeric frame, or a batch has an empty frame list |
+| `ULTRA_STALLION_NO_ACTIVE_COMP` | No comp is open or selected |
+| `ULTRA_STALLION_NO_FRAME` | A snapshot has no numeric frame, or a batch has an empty frame list |
 | `STALLION_RENDER_FAILED` | `renderPNGFrame` threw or produced a zero-byte file |
-| `STALLION_BAD_REQUEST` | The mock rejected an oversized introspection request body (HTTP 413) |
+| `ULTRA_STALLION_BAD_REQUEST` | The mock rejected an oversized introspection request body (HTTP 413) |
 
 The envelope may also carry `mgCall`, `layerId`, `attrPath` and `stack`; optional keys are omitted
 rather than set to `null`. The mock answers unauthenticated requests with HTTP 401
@@ -546,7 +546,7 @@ The wrapper also writes a compact **execution snapshot** to `statePath` (default
 }
 ```
 
-The wrapper stashes the snapshot on `globalThis.__stallionState` for shared script contexts; atomic
+The wrapper stashes the snapshot on `globalThis.__ultraStallionState` for shared script contexts; atomic
 scripts are expected to publish their state there themselves. Boxes are limited to 50
 created/selected layers. If the file cannot be written, the bridge retries with a minimal
 `{ seq, status, errorStack, writeFailed }` document so a diagnosis is still possible.
@@ -557,7 +557,7 @@ A script whose source starts with `/* cavalry-mcp:atomic */` is treated as alrea
 
 - the bridge does not add its own `api.startUndoGroup("AI Motion Batch")` / `endUndoGroup()` pair,
   and does not capture pre-execution telemetry;
-- the script manages its own transaction; if it publishes `globalThis.__stallionState` with the
+- the script manages its own transaction; if it publishes `globalThis.__ultraStallionState` with the
   matching `seq`, the wrapper attaches that state to the envelope;
 - the receipt is still attached to the result.
 
@@ -569,8 +569,8 @@ even when the script throws.
 
 The wrapper delivers its JSON through two channels and whichever reaches the bridge first wins:
 
-1. a `globalThis.__stallionResult__` stash, for builds that share the script context with Stallion;
-2. a loopback `api.WebClient` POST with `type: "__stallion_result__"`, for isolated contexts.
+1. a `globalThis.__ultraStallionResult__` stash, for builds that share the script context with Ultra Stallion;
+2. a loopback `api.WebClient` POST with `type: "__ultra_stallion_result__"`, for isolated contexts.
 
 Bursts are drained in the same callback (up to 64 extra queued posts), so a batch of scripts does
 not wait one tick per post.
@@ -680,7 +680,7 @@ before answering; `render-frames` reports the size it reads back.
 
 | Key | Default | Notes |
 | --- | --- | --- |
-| `frame` or `t` | required | Numeric frame. Missing or non-numeric returns `STALLION_NO_FRAME`. |
+| `frame` or `t` | required | Numeric frame. Missing or non-numeric returns `ULTRA_STALLION_NO_FRAME`. |
 | `compId` | active comp | — |
 | `scale` | `100` | **Percent**, clamped to 1–400. |
 | `outDir` | `~/.stallion/snapshots` | Use forward slashes; the value crosses the JSON boundary as a scene URI. |
@@ -753,7 +753,7 @@ readback, the live bridge always writes files (and acknowledges `raw_rgba` with 
 
 ## Headless mock bridge
 
-`dist/stallion-mock.mjs` is a dependency-free Node HTTP server that speaks the same wire contract
+`dist/ultra-stallion-mock.mjs` is a dependency-free Node HTTP server that speaks the same wire contract
 against an in-memory Cavalry 2.8 scene. It exists so CI can exercise the whole stack:
 
 ```text
@@ -761,14 +761,14 @@ refclone → cavalry-mcp (injects _mg) → stallion --mock → synthetic frames
 ```
 
 ```bash
-node dist/stallion-mock.mjs --mock
+node dist/ultra-stallion-mock.mjs --mock
 ```
 
 | Flag | Meaning |
 | --- | --- |
-| `--mock` | Boot condition. Without it (or `STALLION_MOCK=1`) the CLI prints usage and exits 0. |
-| `--host H` | Bind host; default `STALLION_HOST` or `127.0.0.1`. |
-| `--port N` | Port; default `STALLION_PORT` or `8080`. Use `0` for an ephemeral port in tests. |
+| `--mock` | Boot condition. Without it (or `ULTRA_STALLION_MOCK=1`) the CLI prints usage and exits 0. |
+| `--host H` | Bind host; default `ULTRA_STALLION_HOST` or `127.0.0.1`. |
+| `--port N` | Port; default `ULTRA_STALLION_PORT` or `8080`. Use `0` for an ephemeral port in tests. |
 | `--token T` | Require `Authorization: Bearer T`; default `STALLION_TOKEN`. |
 | `--lax` | Disable strict schema validation; unknown attributes are still reported as diagnostics but are applied anyway. |
 | `--verbose` | Echo captured console output to stderr. |
@@ -841,7 +841,7 @@ npm run lint                 # ESLint
 ```
 
 `npm test` runs `eslint .`, then `node test/protocol/bridge-protocol.mjs` (nine protocol scenarios
-against the built `dist/Stallion.js` in a sandboxed `api`/`ui`/`cavalry` realm), then
+against the built `dist/Ultra Stallion.js` in a sandboxed `api`/`ui`/`cavalry` realm), then
 `node test/run.mjs`, which recursively collects every `*.test.mjs` under `test/` and runs it with
 Node's test runner: **44 tests** covering readback, snapshots, batch rendering, receipts, expression
 dispatch, `seq` matching and token auth.
@@ -853,7 +853,7 @@ downloaded Electron build; run it locally when changing command wiring.
 ### Repository layout
 
 ```text
-src/cavalry/Stallion.ts              Entry: version gate, stallion.json, WebServer setup, UI
+src/cavalry/Ultra Stallion.ts              Entry: version gate, ultra-stallion.json, WebServer setup, UI
 src/cavalry/modules/Callbacks.ts     Dispatch, script wrapper, receipt capture, render-frames
 src/cavalry/modules/Introspect.ts    Readback and snapshot runtime scripts, error envelopes
 src/cavalry/modules/Receipt.ts       Deterministic receipt runtime (FNV-1a, console, beat boxes)
@@ -862,7 +862,7 @@ src/vscode/commands/                 post, post as, insert types, install, share
 src/mock/                            In-memory scene, mock api, rasterizer, HTTP server
 src/node/mock-cli.ts                 `--mock` CLI entry
 scripts/build.mjs                    esbuild bundle definitions
-test/protocol/                       Sandboxed wire-protocol smoke test against dist/Stallion.js
+test/protocol/                       Sandboxed wire-protocol smoke test against dist/Ultra Stallion.js
 test/mock/                           node:test suites for the mock bridge and introspection
 test/helpers/                        Windows-safe scratch-tree teardown shared by the suites
 test/vscode/                         Extension-host runner and Mocha suite (local only)
@@ -892,29 +892,29 @@ extension bundle. Generate one with `npx @vscode/vsce package` when you need to 
 - **Frame hashes are scene fingerprints**, not image hashes. A hash match means the frame number,
   comp id and evaluated top-level geometry matched; it does not prove the pixels are identical. The
   PNG file is the visual evidence.
-- **Scene save/open stops the bridge.** Cavalry resets script contexts; re-run **Scripts → Stallion**.
+- **Scene save/open stops the bridge.** Cavalry resets script contexts; re-run **Scripts → Ultra Stallion**.
 - **`ui.scriptLocation` points at a temporary path** when the VS Code document has not been saved.
 - **No marketplace release from this fork**, no TLS, and token auth is optional. Leave the default
   loopback bind unless you know why you are changing it.
 
 ## Compatibility and versioning
 
-- Protocol baseline: upstream Stallion's `POST /post` with `type` + `code`/`path`; `seq` optional;
+- Protocol baseline: upstream Ultra Stallion's `POST /post` with `type` + `code`/`path`; `seq` optional;
   default `http://127.0.0.1:8080`.
-- 0.9.0 added the result channel, status heartbeat, `stallion.json`, token auth and applied/skipped
+- 0.9.0 added the result channel, status heartbeat, `ultra-stallion.json`, token auth and applied/skipped
   lists. 0.10.0 added receipts, scene readback, snapshots, `render-frames`, the mock bridge and CI.
   0.11.0 added the fast-loop endpoints `batch_inspect`, `checkpoint`/`rollback` and
   `render_frame_fast`.
 - Clients can feature-detect the 0.10 surface from `capabilities` on the heartbeat: `receipt`,
   `renderFrames`, `introspect` and `errorEnvelope`.
-- The version is shown in the Stallion panel and in the heartbeat's `stallion` field. The source
+- The version is shown in the Ultra Stallion panel and in the heartbeat's `stallion` field. The source
   version lives in `src/cavalry/modules/Callbacks.ts` (`VERSION`); the package version is `0.11.0`.
 - cavalry-mcp 3.x and refclone's read-only client target this 0.10 surface. The upstream marketplace
   extension remains the original project, not this fork.
 
 ## Credits and license
 
-Stallion was created by [Scenery](https://scenery.io) and is maintained upstream at
+Ultra Stallion was created by [Scenery](https://scenery.io) and is maintained upstream at
 [scenery-io/stallion](https://github.com/scenery-io/stallion). This fork keeps the MIT license and
 the original credits.
 

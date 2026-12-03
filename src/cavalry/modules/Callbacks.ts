@@ -1,5 +1,5 @@
 /**
- * Stallion — HTTP bridge callbacks.
+ * Ultra Stallion — HTTP bridge callbacks.
  *
  * Bridge protocol (v0.11, see README):
  *
@@ -10,7 +10,7 @@
  *              format?, outDir? }` renders a batch of frames at verification
  *              resolution in one call.
  *   GET  /get   serves the latest payload: a script result
- *              ({type:"__stallion_result__", kind:"result", seq, ok,
+ *              ({type:"__ultra_stallion_result__", kind:"result", seq, ok,
  *              result?/error?, receipt?, state?}), a render-frames batch
  *              (kind:"render-frames") or a status heartbeat
  *              ({kind:"status", capabilities, …}).
@@ -19,8 +19,8 @@
  * back over TWO channels — whichever reaches this context first wins:
  *
  *   1. a globalThis stash — works when Cavalry runs `api.exec` scripts in
- *      a shared context with Stallion
- *   2. a loopback WebClient POST (type "__stallion_result__") — works even
+ *      a shared context with Ultra Stallion
+ *   2. a loopback WebClient POST (type "__ultra_stallion_result__") — works even
  *      when script contexts are isolated from this one
  *
  * Every script execution additionally produces a deterministic receipt
@@ -94,12 +94,12 @@ export { mgHelpersPreamble } from './mg-preamble.ts'
 
 export const VERSION = '0.11.0'
 
-const SCRIPT_ID = 'io.scenery.stallion'
-const RESULT_TYPE = '__stallion_result__'
-const RESULT_STASH = '__stallionResult__'
+const SCRIPT_ID = 'io.scenery.ultra-stallion'
+const RESULT_TYPE = '__ultra_stallion_result__'
+const RESULT_STASH = '__ultraStallionResult__'
 const RENDER_FRAMES_TYPE = 'render-frames'
 
-export interface StallionConfig {
+export interface UltraStallionConfig {
 	host: string
 	port: number
 	token: string
@@ -164,31 +164,31 @@ function safe<T>(fn: () => T): T | null {
 
 export class Callbacks {
 	#server: api.WebServer
-	#config: StallionConfig
+	#config: UltraStallionConfig
 	/** In-memory checkpoint store: snapshotId → captured state (see Checkpoint.ts). */
 	#checkpoints = new Map<string, { capturedAt: number; state: CheckpointStateDoc; tmpFile: string | null }>()
 
-	constructor(server: api.WebServer, config: StallionConfig) {
+	constructor(server: api.WebServer, config: UltraStallionConfig) {
 		this.#server = server
 		this.#config = config
 	}
 
 	/**
-	 * Read `stallion.json` from Cavalry's application data folder.
+	 * Read `ultra-stallion.json` from Cavalry's application data folder.
 	 * Keys: host (string), port (number), token (string — enables token
 	 * authentication on POST and GET when non-empty).
 	 * Falls back to the defaults on any error so a malformed or missing
 	 * file can never keep the bridge from starting.
 	 */
-	static loadConfig(): StallionConfig {
-		const defaults: StallionConfig = { host: '127.0.0.1', port: 8080, token: '' }
+	static loadConfig(): UltraStallionConfig {
+		const defaults: UltraStallionConfig = { host: '127.0.0.1', port: 8080, token: '' }
 		const folder = safe(() => api.getAppDataFolder())
 		if (!folder || typeof folder !== 'string') return defaults
-		const file = folder.replace(/[\\/]$/, '') + '/stallion.json'
+		const file = folder.replace(/[\\/]$/, '') + '/ultra-stallion.json'
 		if (safe(() => api.filePathExists(file)) !== true) return defaults
 		const parsed = safe(() =>
 			JSON.parse(api.readFromFile(file) as string),
-		) as Partial<StallionConfig> | null
+		) as Partial<UltraStallionConfig> | null
 		if (!parsed || typeof parsed !== 'object') return defaults
 		return {
 			host: typeof parsed.host === 'string' && parsed.host ? parsed.host : defaults.host,
@@ -288,15 +288,15 @@ export class Callbacks {
 
 	#handlePost = (post: { result?: string } | null): void => {
 		if (!post || typeof post.result !== 'string') {
-			console.error('Stallion: No post data')
+			console.error('Ultra Stallion: No post data')
 			return
 		}
 		const parsed = safe(() => JSON.parse(post.result)) as PostPayload | null
 		if (!parsed || typeof parsed !== 'object') {
-			console.error('Stallion: Failed to parse request as JSON')
+			console.error('Ultra Stallion: Failed to parse request as JSON')
 			return
 		}
-		console.log('Stallion: Data received')
+		console.log('Ultra Stallion: Data received')
 
 		// Internal channel: a finished script reporting its result.
 		if (parsed.type === RESULT_TYPE) {
@@ -416,34 +416,34 @@ export class Callbacks {
 
 		const { type, code, path, seq, statePath } = parsed
 		if (!type && !path) {
-			console.error('Stallion: Missing/empty `type` key in request')
+			console.error('Ultra Stallion: Missing/empty `type` key in request')
 			return
 		}
 		if (!code && !path) {
-			console.error('Stallion: Missing/empty `code` or `path` key in request')
+			console.error('Ultra Stallion: Missing/empty `code` or `path` key in request')
 			return
 		}
 
 		// NOTE: Supports `path` for backwards compatibility
 		if (type === 'script' || path) {
 			if (code && path) {
-				console.warn('Stallion: `code` and `path` keys are both in the request, executing `path`')
+				console.warn('Ultra Stallion: `code` and `path` keys are both in the request, executing `path`')
 			}
 			if (path) {
 				const exists = api.filePathExists(path)
 				if (!exists) {
 					this.#serve({ kind: 'result', seq, ok: false, error: `No script found at ${path}` })
-					console.error(`Stallion: No script found at ${path}`)
+					console.error(`Ultra Stallion: No script found at ${path}`)
 					return
 				}
 				const success = ui.runFileScript(path) as unknown as boolean
 				if (success) {
 					this.#serve({ kind: 'result', seq, ok: true, note: 'file script executed (no captured result)' })
-					console.log('Stallion: Script successfully executed')
+					console.log('Ultra Stallion: Script successfully executed')
 					return
 				}
 				this.#serve({ kind: 'result', seq, ok: false, error: 'Script failed to execute' })
-				console.error('Stallion: Script failed to execute')
+				console.error('Ultra Stallion: Script failed to execute')
 				return
 			}
 			if (code) {
@@ -463,15 +463,15 @@ export class Callbacks {
 				)
 				this.#serveStashed(seq)
 				if (success) {
-					console.log('Stallion: Script successfully executed')
+					console.log('Ultra Stallion: Script successfully executed')
 					return
 				}
 				this.#serve({ kind: 'result', seq, ok: false, error: 'Script failed to execute' })
-				console.error('Stallion: Script failed to execute')
+				console.error('Ultra Stallion: Script failed to execute')
 				return
 			}
 			this.#serve({ kind: 'result', seq, ok: false, error: 'Script failed to execute' })
-			console.error('Stallion: Script failed to execute')
+			console.error('Ultra Stallion: Script failed to execute')
 			return
 		}
 
@@ -496,7 +496,7 @@ export class Callbacks {
 				if (layerType !== type) {
 					const name = api.getNiceName(layerId)
 					skipped.push(String(name))
-					const msg = `Stallion: Skipped layer '${name}' because it is not of type '${type}'`
+					const msg = `Ultra Stallion: Skipped layer '${name}' because it is not of type '${type}'`
 					consoleDiagnostics.push({ level: 'warn', text: msg })
 					console.warn(msg)
 					continue
@@ -517,7 +517,7 @@ export class Callbacks {
 					consoleDiagnostics,
 				},
 			})
-			console.log(`Stallion: Successfully applied expression`)
+			console.log(`Ultra Stallion: Successfully applied expression`)
 			return
 		}
 
@@ -543,12 +543,12 @@ export class Callbacks {
 					consoleDiagnostics: [],
 				},
 			})
-			console.log(`Stallion: Successfully applied render expression`)
+			console.log(`Ultra Stallion: Successfully applied render expression`)
 			return
 		}
 
 		this.#serve({ kind: 'result', seq, ok: false, error: `Unexpected type '${type}'` })
-		console.error(`Stallion: Unexpected type '${type}'`)
+		console.error(`Ultra Stallion: Unexpected type '${type}'`)
 	}
 
 	/**
@@ -656,14 +656,14 @@ export class Callbacks {
 			} catch (writeErr) {
 				try { api.writeToFile(__statePath, JSON.stringify({ seq: ${seqLiteral}, status: __snapshot.status, errorStack: __snapshot.errorStack, writeFailed: String(writeErr) }), true); } catch (e) {}
 			}
-			try { globalThis.__stallionState = __snapshot; } catch (e) {}
+			try { globalThis.__ultraStallionState = __snapshot; } catch (e) {}
 		} catch (e) {}
 	};
 	return { snapshot: __snapshot, finalize: __finalize };
 })()`
 		const telemetryFinish = isAtomic
 			? `try {
-	var __shared = globalThis.__stallionState;
+	var __shared = globalThis.__ultraStallionState;
 	if (__shared && __shared.seq === ${seqLiteral}) __state = __shared;
 } catch (e) {}`
 			: `if (__telemetry && __telemetry.finalize) {
@@ -676,7 +676,7 @@ export class Callbacks {
 		const diagnosticsProbes =
 			options?.diagnostics === true
 				? `(function () {
-	if (typeof api === 'undefined' || !__stallionReceipt) return;
+	if (typeof api === 'undefined' || !__ultraStallionReceipt) return;
 	var origSet = api.set;
 	if (typeof origSet === 'function') {
 		try {
@@ -684,29 +684,29 @@ export class Callbacks {
 				var names = attrs && typeof attrs === 'object' ? Object.keys(attrs) : [];
 				for (var i = 0; i < names.length; i++) {
 					(function (attr) {
-						var def = __stallionReceipt.read(function () { return api.getAttributeDefinition(id, attr); });
+						var def = __ultraStallionReceipt.read(function () { return api.getAttributeDefinition(id, attr); });
 						if (def === null || def === undefined) {
-							var value = __stallionReceipt.read(function () { return api.get(id, attr); });
+							var value = __ultraStallionReceipt.read(function () { return api.get(id, attr); });
 							if (value === null || value === undefined) __diag.invalidAttrs.push(String(id) + '.' + String(attr));
 						}
 					})(names[i]);
 				}
 				return origSet.apply(api, arguments);
 			};
-		} catch (e) { __consoleLog.push({ level: 'warn', text: 'Stallion: api.set probe unavailable' }); }
+		} catch (e) { __consoleLog.push({ level: 'warn', text: 'Ultra Stallion: api.set probe unavailable' }); }
 	}
 	var origConnect = api.connect;
 	if (typeof origConnect === 'function') {
 		try {
 			api.connect = function (srcId, srcAttr, dstId, dstAttr) {
-				var srcOk = __stallionReceipt.read(function () { return api.getLayerType(srcId); });
-				var dstOk = __stallionReceipt.read(function () { return api.getLayerType(dstId); });
+				var srcOk = __ultraStallionReceipt.read(function () { return api.getLayerType(srcId); });
+				var dstOk = __ultraStallionReceipt.read(function () { return api.getLayerType(dstId); });
 				var result = origConnect.apply(api, arguments);
 				if (srcOk === null || srcOk === undefined || dstOk === null || dstOk === undefined) {
 					__diag.failedConnections.push(String(srcId) + '->' + String(dstId));
 					return result;
 				}
-				var link = __stallionReceipt.read(function () { return api.getInConnection(dstId, dstAttr); });
+				var link = __ultraStallionReceipt.read(function () { return api.getInConnection(dstId, dstAttr); });
 				// 2.8 returns a string, and an attribute with no input is "" rather than
 				// null — an empty string read back after connect() is a dead connection.
 				// The array branch stays for hosts that answer with a list.
@@ -714,13 +714,13 @@ export class Callbacks {
 				if (dead) __diag.failedConnections.push(String(srcId) + ':' + String(srcAttr) + '->' + String(dstId) + ':' + String(dstAttr));
 				return result;
 			};
-		} catch (e) { __consoleLog.push({ level: 'warn', text: 'Stallion: api.connect probe unavailable' }); }
+		} catch (e) { __consoleLog.push({ level: 'warn', text: 'Ultra Stallion: api.connect probe unavailable' }); }
 	}
 })();`
 				: ''
 		const wrapperSource = `(function () {
 // seq is caller-controlled and may be reused; telemetry must be per invocation.
-try { globalThis.__stallionState = undefined; } catch (e) {}
+try { globalThis.__ultraStallionState = undefined; } catch (e) {}
 var __apiSetDescriptor = Object.getOwnPropertyDescriptor(api, 'set');
 var __apiConnectDescriptor = Object.getOwnPropertyDescriptor(api, 'connect');
 var __deliver = function (payload) {
@@ -758,7 +758,7 @@ var __consoleRestore = (function () {
 					entries.push({ level: level, text: parts.join(' ') });
 					if (original) { try { original.apply(console, arguments); } catch (e) {} }
 				};
-			} catch (e) { entries.push({ level: 'warn', text: 'Stallion: console.' + level + ' could not be captured' }); }
+			} catch (e) { entries.push({ level: 'warn', text: 'Ultra Stallion: console.' + level + ' could not be captured' }); }
 		})(levels[i]);
 	}
 	return function () {
@@ -766,7 +766,7 @@ var __consoleRestore = (function () {
 	};
 })();
 var __diag = { invalidAttrs: [], failedConnections: [] };
-var __stallionUserCode = ${JSON.stringify(userCode)};
+var __ultraStallionUserCode = ${JSON.stringify(userCode)};
 var __lastWrite = null;
 var __recordApiWrites = (function () {
 	if (typeof api === 'undefined') return;
@@ -796,7 +796,7 @@ ${diagnosticsProbes}
 var __out = { type: ${JSON.stringify(RESULT_TYPE)}, kind: 'result', seq: ${seqLiteral}, ok: true };
 try {
 	var __result;
-	var __returned = (/*__STALLION_EMBED__*/${atomic});
+	var __returned = (/*__ULTRA_STALLION_EMBED__*/${atomic});
 	if (typeof __result === 'undefined') __result = __returned;
 	if (typeof __result !== 'undefined') __out.result = __result;
 } catch (err) {
@@ -812,12 +812,12 @@ try {
 		if (__seMatch) { __seRawLine = Number(__seMatch[1]); __seRawCol = Number(__seMatch[2]); }
 	} catch (seErr) {}
 	if (__seRawLine != null && __seRawCol != null) {
-		var __seRelUser = __seRawLine - (__STALLION_START_LINE__ - 1) - __STALLION_PREAMBLE_LINES__;
-		if (__seRelUser >= 1 && __seRelUser <= __STALLION_USER_LINES__) {
+		var __seRelUser = __seRawLine - (__ULTRA_STALLION_START_LINE__ - 1) - __ULTRA_STALLION_PREAMBLE_LINES__;
+		if (__seRelUser >= 1 && __seRelUser <= __ULTRA_STALLION_USER_LINES__) {
 			__out.lineOffset = __seRelUser;
-			__out.columnOffset = __seRelUser === 1 ? __seRawCol - (__STALLION_START_COL__ - 1) : __seRawCol;
+			__out.columnOffset = __seRelUser === 1 ? __seRawCol - (__ULTRA_STALLION_START_COL__ - 1) : __seRawCol;
 			try {
-				var __seLines = __stallionUserCode.split(/\\r\\n|\\r|\\n/);
+				var __seLines = __ultraStallionUserCode.split(/\\r\\n|\\r|\\n/);
 				var __seTarget = __seLines[__seRelUser - 1];
 				if (typeof __seTarget === 'string') {
 					var __seTrim = __seTarget.length > 200 ? __seTarget.slice(0, 197) + '...' : __seTarget;
@@ -854,9 +854,9 @@ try {
 	if (__state && Array.isArray(__state.activeSelection)) __receiptIds = __receiptIds.concat(__state.activeSelection);
 	var __beatFrames = ${JSON.stringify(beatFrames)};
 	__out.receipt = {
-		sceneStateHash: __stallionReceipt.hash(__stallionReceipt.facts()),
-		consoleDiagnostics: __stallionReceipt.consoleLines(__consoleLog),
-		beatBBoxes: __stallionReceipt.beatBoxes(__receiptIds, __beatFrames)
+		sceneStateHash: __ultraStallionReceipt.hash(__ultraStallionReceipt.facts()),
+		consoleDiagnostics: __ultraStallionReceipt.consoleLines(__consoleLog),
+		beatBBoxes: __ultraStallionReceipt.beatBoxes(__receiptIds, __beatFrames)
 	};
 	if (__diag.invalidAttrs.length || __diag.failedConnections.length) __out.receipt.apiDiagnostics = __diag;
 	if (__state) __state.receipt = __out.receipt;
@@ -873,7 +873,7 @@ __deliver(__json);
 		// telemetry: locate the sentinel that marks where the evaluated body
 		// begins inside the composed wrapper, then substitute the pre-computed
 		// literals into the catch block above.
-		const sentinelToken = '/*__STALLION_EMBED__*/'
+		const sentinelToken = '/*__ULTRA_STALLION_EMBED__*/'
 		const sentinelIndex = wrapperSource.indexOf(sentinelToken)
 		const embedIndex = sentinelIndex >= 0 ? sentinelIndex + sentinelToken.length : 0
 		const prefixToCode = wrapperSource.slice(0, embedIndex)
@@ -881,10 +881,10 @@ __deliver(__json);
 		const codeStartColumn = embedIndex - prefixToCode.lastIndexOf('\n')
 		const userLineCount = userCode.split(/\r\n|\r|\n/).length
 		return wrapperSource
-			.replace('__STALLION_START_LINE__', String(codeStartLine))
-			.replace('__STALLION_START_COL__', String(codeStartColumn))
-			.replace('__STALLION_PREAMBLE_LINES__', String(preambleLines))
-			.replace('__STALLION_USER_LINES__', String(userLineCount))
+			.replace('__ULTRA_STALLION_START_LINE__', String(codeStartLine))
+			.replace('__ULTRA_STALLION_START_COL__', String(codeStartColumn))
+			.replace('__ULTRA_STALLION_PREAMBLE_LINES__', String(preambleLines))
+			.replace('__ULTRA_STALLION_USER_LINES__', String(userLineCount))
 	}
 
 	/**
@@ -932,7 +932,7 @@ __deliver(__json);
 		})
 		if (!success) {
 			this.#serve(errorEnvelope(kind, ERROR_CODES.EXEC_FAILED, `${kind} readback failed to execute in the Cavalry script host.`, { seq, mgCall }))
-			console.error(`Stallion: ${kind} readback failed to execute`)
+			console.error(`Ultra Stallion: ${kind} readback failed to execute`)
 			return
 		}
 	}
@@ -953,7 +953,7 @@ __deliver(__json);
 		const normalized = normalizeSnapshotJob(parsed as Record<string, unknown>)
 		if ('error' in normalized) {
 			this.#serve(errorEnvelope(SNAPSHOT_TYPE, normalized.code, normalized.error, { seq, mgCall }))
-			console.error(`Stallion: snapshot rejected — ${normalized.error}`)
+			console.error(`Ultra Stallion: snapshot rejected — ${normalized.error}`)
 			return
 		}
 		const job: SnapshotJob = normalized.job
@@ -964,7 +964,7 @@ __deliver(__json);
 		})
 		if (!success) {
 			this.#serve(errorEnvelope(SNAPSHOT_TYPE, ERROR_CODES.EXEC_FAILED, 'Snapshot script failed to execute in the Cavalry script host.', { seq, mgCall }))
-			console.error('Stallion: snapshot script failed to execute')
+			console.error('Ultra Stallion: snapshot script failed to execute')
 			return
 		}
 	}
@@ -981,7 +981,7 @@ __deliver(__json);
 		const normalized = normalizeSnapshotBatchJob(parsed as Record<string, unknown>)
 		if ('error' in normalized) {
 			this.#serve(errorEnvelope(SNAPSHOT_BATCH_TYPE, normalized.code, normalized.error, { seq, mgCall }))
-			console.error(`Stallion: snapshot-batch rejected — ${normalized.error}`)
+			console.error(`Ultra Stallion: snapshot-batch rejected — ${normalized.error}`)
 			return
 		}
 		const job: SnapshotBatchJob = normalized.job
@@ -992,7 +992,7 @@ __deliver(__json);
 		})
 		if (!success) {
 			this.#serve(errorEnvelope(SNAPSHOT_BATCH_TYPE, ERROR_CODES.EXEC_FAILED, 'Snapshot-batch script failed to execute in the Cavalry script host.', { seq, mgCall }))
-			console.error('Stallion: snapshot-batch script failed to execute')
+			console.error('Ultra Stallion: snapshot-batch script failed to execute')
 			return
 		}
 	}
@@ -1024,10 +1024,10 @@ __deliver(__json);
 		})
 		if (!success) {
 			this.#serve({ kind: 'render-frames', seq, ok: false, error: 'Script failed to execute' })
-			console.error('Stallion: render-frames script failed to execute')
+			console.error('Ultra Stallion: render-frames script failed to execute')
 			return
 		}
-		console.log('Stallion: render-frames batch executed')
+		console.log('Ultra Stallion: render-frames batch executed')
 	}
 
 	/**
@@ -1065,7 +1065,7 @@ __deliver(__json);
 		const normalized = normalizeBatchStepJob(parsed as Record<string, unknown>)
 		if ('error' in normalized) {
 			this.#serve(errorEnvelope(BATCH_STEP_TYPE, normalized.error.code, normalized.error.error, { seq, mgCall }))
-			console.error(`Stallion: batch-step rejected — ${normalized.error.error}`)
+			console.error(`Ultra Stallion: batch-step rejected — ${normalized.error.error}`)
 			return
 		}
 		const job = normalized.job
@@ -1082,10 +1082,10 @@ __deliver(__json);
 		})
 		if (!success) {
 			this.#serve(errorEnvelope(BATCH_STEP_TYPE, ERROR_CODES.EXEC_FAILED, 'Batch-step script failed to execute in the Cavalry script host.', { seq, mgCall }))
-			console.error('Stallion: batch-step script failed to execute')
+			console.error('Ultra Stallion: batch-step script failed to execute')
 			return
 		}
-		console.log('Stallion: batch-step executed')
+		console.log('Ultra Stallion: batch-step executed')
 	}
 
 	/**
@@ -1099,7 +1099,7 @@ __deliver(__json);
 		const normalized = normalizeBatchInspectJob(parsed as Record<string, unknown>)
 		if ('error' in normalized) {
 			this.#serve(errorEnvelope(BATCH_INSPECT_TYPE, normalized.error.code, normalized.error.error, { seq, mgCall }))
-			console.error(`Stallion: batch_inspect rejected — ${normalized.error.error}`)
+			console.error(`Ultra Stallion: batch_inspect rejected — ${normalized.error.error}`)
 			return
 		}
 		const success = api.exec(SCRIPT_ID, this.#wrapped(batchInspectScript(normalized.job), seq))
@@ -1109,7 +1109,7 @@ __deliver(__json);
 		})
 		if (!success) {
 			this.#serve(errorEnvelope(BATCH_INSPECT_TYPE, ERROR_CODES.EXEC_FAILED, 'batch_inspect failed to execute in the Cavalry script host.', { seq, mgCall }))
-			console.error('Stallion: batch_inspect failed to execute')
+			console.error('Ultra Stallion: batch_inspect failed to execute')
 		}
 	}
 
@@ -1124,7 +1124,7 @@ __deliver(__json);
 		const normalized = normalizeExportRigOverridesJob(parsed as Record<string, unknown>)
 		if ('error' in normalized) {
 			this.#serve(errorEnvelope(EXPORT_COMP_RIG_OVERRIDES_TYPE, normalized.error.code, normalized.error.error, { seq, mgCall }))
-			console.error(`Stallion: export_comp_rig_overrides rejected — ${normalized.error.error}`)
+			console.error(`Ultra Stallion: export_comp_rig_overrides rejected — ${normalized.error.error}`)
 			return
 		}
 		const success = api.exec(SCRIPT_ID, this.#wrapped(exportCompRigOverridesScript(normalized.job), seq))
@@ -1134,7 +1134,7 @@ __deliver(__json);
 		})
 		if (!success) {
 			this.#serve(errorEnvelope(EXPORT_COMP_RIG_OVERRIDES_TYPE, ERROR_CODES.EXEC_FAILED, 'export_comp_rig_overrides failed to execute in the Cavalry script host.', { seq, mgCall }))
-			console.error('Stallion: export_comp_rig_overrides failed to execute')
+			console.error('Ultra Stallion: export_comp_rig_overrides failed to execute')
 		}
 	}
 
@@ -1169,7 +1169,7 @@ __deliver(__json);
 		})
 		if (!success) {
 			this.#serve(errorEnvelope(CHECKPOINT_TYPE, ERROR_CODES.EXEC_FAILED, 'checkpoint failed to execute in the Cavalry script host.', { seq, mgCall }))
-			console.error('Stallion: checkpoint failed to execute')
+			console.error('Ultra Stallion: checkpoint failed to execute')
 		}
 	}
 
@@ -1191,7 +1191,7 @@ __deliver(__json);
 				// Temp-file fallback: same deterministic path the checkpoint wrote.
 				const safeId = snapshotId.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 80)
 				const rawTemp = (safe(() => String(api.getTempFolder())) ?? '').replace(/\\/g, '/').replace(/\/+$/, '')
-				const tmpFile = rawTemp ? `${rawTemp}/stallion-checkpoint-${safeId}.cv` : ''
+				const tmpFile = rawTemp ? `${rawTemp}/ultra-stallion-checkpoint-${safeId}.cv` : ''
 				const raw = safe(() => (tmpFile ? (api.readFromFile(tmpFile) as string) : '')) ?? ''
 				const parsedState = safe(() => JSON.parse(raw)) as CheckpointStateDoc | null
 				if (parsedState && typeof parsedState === 'object' && Array.isArray(parsedState.layers)) state = parsedState
@@ -1201,18 +1201,18 @@ __deliver(__json);
 			this.#serve(
 				errorEnvelope(
 					ROLLBACK_TYPE,
-					'STALLION_UNKNOWN_SNAPSHOT',
+					'ULTRA_STALLION_UNKNOWN_SNAPSHOT',
 					`rollback cannot resolve ${snapshotId ? `snapshotId '${snapshotId}'` : 'the request'}: no in-memory checkpoint, no temp-file copy, and no inline \`state\`.`,
 					{ seq, mgCall },
 				),
 			)
-			console.error('Stallion: rollback rejected — unknown snapshot')
+			console.error('Ultra Stallion: rollback rejected — unknown snapshot')
 			return
 		}
 		const normalized = normalizeRollbackJob({ ...(parsed as Record<string, unknown>), state })
 		if ('error' in normalized) {
 			this.#serve(errorEnvelope(ROLLBACK_TYPE, normalized.error.code, normalized.error.error, { seq, mgCall }))
-			console.error(`Stallion: rollback rejected — ${normalized.error.error}`)
+			console.error(`Ultra Stallion: rollback rejected — ${normalized.error.error}`)
 			return
 		}
 		const success = api.exec(SCRIPT_ID, this.#wrapped(rollbackScript(normalized.job), seq))
@@ -1222,7 +1222,7 @@ __deliver(__json);
 		})
 		if (!success) {
 			this.#serve(errorEnvelope(ROLLBACK_TYPE, ERROR_CODES.EXEC_FAILED, 'rollback failed to execute in the Cavalry script host.', { seq, mgCall }))
-			console.error('Stallion: rollback failed to execute')
+			console.error('Ultra Stallion: rollback failed to execute')
 		}
 	}
 
@@ -1242,7 +1242,7 @@ __deliver(__json);
 		})
 		if (!success) {
 			this.#serve(errorEnvelope(SCENE_HASH_TYPE, ERROR_CODES.EXEC_FAILED, 'scene_hash failed to execute in the Cavalry script host.', { seq }))
-			console.error('Stallion: scene_hash failed to execute')
+			console.error('Ultra Stallion: scene_hash failed to execute')
 		}
 	}
 
@@ -1253,7 +1253,7 @@ __deliver(__json);
 		const normalized = normalizeRenderFrameFastJob(parsed as Record<string, unknown>, tempDir)
 		if ('error' in normalized) {
 			this.#serve(errorEnvelope(RENDER_FRAME_FAST_TYPE, normalized.error.code, normalized.error.error, { seq, mgCall }))
-			console.error(`Stallion: render_frame_fast rejected — ${normalized.error.error}`)
+			console.error(`Ultra Stallion: render_frame_fast rejected — ${normalized.error.error}`)
 			return
 		}
 		const job = normalized.job
@@ -1270,7 +1270,7 @@ __deliver(__json);
 		})
 		if (!success) {
 			this.#serve(errorEnvelope(RENDER_FRAME_FAST_TYPE, ERROR_CODES.EXEC_FAILED, 'render_frame_fast failed to execute in the Cavalry script host.', { seq, mgCall }))
-			console.error('Stallion: render_frame_fast failed to execute')
+			console.error('Ultra Stallion: render_frame_fast failed to execute')
 		}
 	}
 }

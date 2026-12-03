@@ -23,7 +23,7 @@ import {
 	startMockServer,
 	validateCavalryContextUsage,
 	validateSkslSource,
-} from '../../dist/stallion-mock.mjs'
+} from '../../dist/ultra-stallion-mock.mjs'
 
 async function withServer(fn, options = {}) {
 	const handle = await startMockServer({ port: 0, ...options })
@@ -178,7 +178,7 @@ test('world-space and comp-space getBoundingBox readback includes left/right/top
 
 			var label = api.create('textShape', 'Headline');
 			api.set(label, {
-				'text': 'Stallion 2.8',
+				'text': 'Ultra Stallion 2.8',
 				'fontSize': 48,
 				'position.x': 0,
 				'position.y': 100

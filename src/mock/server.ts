@@ -1,5 +1,5 @@
 /**
- * Headless mock Stallion bridge (`--mock`).
+ * Headless mock Ultra Stallion bridge (`--mock`).
  *
  * A dependency-free Node HTTP server that speaks the exact :8080 wire
  * contract — POST /post (script | render-frames | internal loopback), GET
@@ -136,7 +136,7 @@ export {
 
 export const MOCK_VERSION = '0.11.0'
 
-const RESULT_TYPE = '__stallion_result__'
+const RESULT_TYPE = '__ultra_stallion_result__'
 const RENDER_FRAMES_TYPE = 'render-frames'
 const MAX_INLINE_FRAMES = 64
 const DEFAULT_KEEP_ALIVE_TIMEOUT_MS = 5_000
@@ -155,7 +155,7 @@ export interface MockServerOptions {
 	/**
 	 * Seed ONE persistent vm context with the `_mg`/`_rb` startup preload —
 	 * the same shared-context shape a live Cavalry presents after `Scripts →
-	 * Stallion`. Every script and batch-step then takes the bridge's preload
+	 * Ultra Stallion`. Every script and batch-step then takes the bridge's preload
 	 * branch (`globalThis._mg` present) instead of re-evaluating the vendored
 	 * runtime per call, which is what keeps mock and live wire-faithful.
 	 */
@@ -174,8 +174,8 @@ export interface MockServerHandle {
 }
 
 export function startMockServer(options: MockServerOptions = {}): Promise<MockServerHandle> {
-	const host = options.host ?? process.env.STALLION_HOST ?? '127.0.0.1'
-	const requestedPort = options.port ?? (Number(process.env.STALLION_PORT) || 8080)
+	const host = options.host ?? process.env.ULTRA_STALLION_HOST ?? '127.0.0.1'
+	const requestedPort = options.port ?? (Number(process.env.ULTRA_STALLION_PORT) || 8080)
 	const token = options.token ?? process.env.STALLION_TOKEN ?? ''
 	const keepAliveTimeoutMs = options.keepAliveTimeoutMs ?? DEFAULT_KEEP_ALIVE_TIMEOUT_MS
 	const scene = new MockScene({ strictSchema: options.strictSchema !== false })
@@ -206,7 +206,7 @@ export function startMockServer(options: MockServerOptions = {}): Promise<MockSe
 			api,
 			console: seedConsole,
 			__result: undefined,
-			__stallionState: undefined,
+			__ultraStallionState: undefined,
 			cavalry: {
 				versionLessThan: () => false,
 				Path: class {
@@ -453,7 +453,7 @@ export function startMockServer(options: MockServerOptions = {}): Promise<MockSe
 		const stored = checkpoints.get(snapshotId)
 		if (stored) return stored.state
 		const safeId = snapshotId.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 80)
-		const tmpFile = path.join(api.getTempFolder(), `stallion-checkpoint-${safeId}.cv`)
+		const tmpFile = path.join(api.getTempFolder(), `ultra-stallion-checkpoint-${safeId}.cv`)
 		try {
 			const parsedState = JSON.parse(fs.readFileSync(tmpFile, 'utf8')) as CheckpointStateDoc
 			if (parsedState && typeof parsedState === 'object' && Array.isArray(parsedState.layers)) return parsedState
@@ -510,7 +510,7 @@ export function startMockServer(options: MockServerOptions = {}): Promise<MockSe
 		const state = resolveRollbackState(parsed)
 		if (!state) {
 			const snapshotId = typeof parsed.snapshotId === 'string' ? parsed.snapshotId.trim() : ''
-			return errorEnvelope(ROLLBACK_TYPE, 'STALLION_UNKNOWN_SNAPSHOT', `rollback cannot resolve ${snapshotId ? `snapshotId '${snapshotId}'` : 'the request'}: no in-memory checkpoint, no temp-file copy, and no inline \`state\`.`, {
+			return errorEnvelope(ROLLBACK_TYPE, 'ULTRA_STALLION_UNKNOWN_SNAPSHOT', `rollback cannot resolve ${snapshotId ? `snapshotId '${snapshotId}'` : 'the request'}: no in-memory checkpoint, no temp-file copy, and no inline \`state\`.`, {
 				seq,
 				mgCall: typeof parsed.mgCall === 'string' ? parsed.mgCall : undefined,
 			})
@@ -698,7 +698,7 @@ export function startMockServer(options: MockServerOptions = {}): Promise<MockSe
 					skipped.push(String(name))
 					diagEntries.push({
 						level: 'warn',
-						text: `Stallion: Skipped layer '${String(name)}' because it is not of type '${type}'`,
+						text: `Ultra Stallion: Skipped layer '${String(name)}' because it is not of type '${type}'`,
 					})
 					continue
 				}
@@ -803,7 +803,7 @@ export function startMockServer(options: MockServerOptions = {}): Promise<MockSe
 			}
 			if (request.method === 'GET' && url.pathname === '/') {
 				const body =
-					'Stallion mock bridge — POST /post, GET /get, GET /health, POST /execute, POST /render-frames, POST /batch-step, ' +
+					'Ultra Stallion mock bridge — POST /post, GET /get, GET /health, POST /execute, POST /render-frames, POST /batch-step, ' +
 					'GET|POST /state, /layers, /frame, /snapshot, /snapshot-batch, ' +
 					'/batch_inspect, /export_comp_rig_overrides, /checkpoint, /rollback, /render_frame_fast, /determinism-check, /scene_hash\n'
 				response.writeHead(200, { 'Content-Type': 'text/plain', 'Content-Length': Buffer.byteLength(body) })
@@ -1272,10 +1272,10 @@ export function startMockServer(options: MockServerOptions = {}): Promise<MockSe
 	})
 }
 
-/** CLI boot: `node dist/stallion-mock.js --mock [--port N] [--host H]`. */
+/** CLI boot: `node dist/ultra-stallion-mock.js --mock [--port N] [--host H]`. */
 export function shouldBootMock(argv: string[] = process.argv): boolean {
 	if (argv.includes('--mock')) return true
-	return process.env.STALLION_MOCK === '1'
+	return process.env.ULTRA_STALLION_MOCK === '1'
 }
 
 export async function bootMockFromArgv(argv: string[] = process.argv): Promise<void> {
@@ -1290,7 +1290,7 @@ export async function bootMockFromArgv(argv: string[] = process.argv): Promise<v
 		strictSchema: !argv.includes('--lax'),
 		verbose: argv.includes('--verbose'),
 	})
-	process.stdout.write(`Stallion mock bridge v${MOCK_VERSION} — listening on ${handle.host}:${handle.port} (in-memory Cavalry 2.8 scene)\n`)
+	process.stdout.write(`Ultra Stallion mock bridge v${MOCK_VERSION} — listening on ${handle.host}:${handle.port} (in-memory Cavalry 2.8 scene)\n`)
 	const shutdown = () => {
 		void handle.close().then(() => process.exit(0))
 	}
